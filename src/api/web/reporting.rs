@@ -339,7 +339,7 @@ fn enabled(revision: u64) -> bool {
 fn report(watch: &mut Watch, position: f64, playing: bool, final_report: bool) {
     if watch.account.if_current(|| ()).is_some() && enabled(watch.recording_revision) {
         if let Err(error) = watch.report(position, playing, final_report) {
-            eprintln!("streamtube: YouTube watch progress failed: {error}");
+            eprintln!("BilTube: YouTube watch progress failed: {error}");
         }
     }
 }
@@ -412,7 +412,7 @@ fn begin(start: &Start) -> Option<Watch> {
         Ok(watch) => Some(watch),
         // The error can contain details from an authenticated request.
         Err(_) => {
-            eprintln!("streamtube: could not start YouTube watch reporting");
+            eprintln!("BilTube: could not start YouTube watch reporting");
             None
         }
     }

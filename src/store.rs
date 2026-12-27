@@ -602,14 +602,14 @@ fn open_checked(path: &std::path::Path) -> Connection {
     // Another copy of the app has the database open: moving the file away under it
     // would split its writes from ours. Repair at the next start instead.
     if crate::links::other_instance_running() {
-        eprintln!("streamtube: the database failed its check; it is repaired when no other copy is running");
+        eprintln!("BilTube: the database failed its check; it is repaired when no other copy is running");
         return conn;
     }
-    eprintln!("streamtube: the database failed its check, rebuilding it");
+    eprintln!("BilTube: the database failed its check, rebuilding it");
     let fresh = path.with_extension("db.rebuild");
     let _ = std::fs::remove_file(&fresh);
     if let Err(e) = rebuild_into(&conn, &fresh) {
-        eprintln!("streamtube: couldn't rebuild the database: {e}");
+        eprintln!("BilTube: couldn't rebuild the database: {e}");
         let _ = std::fs::remove_file(&fresh);
         return conn;
     }
@@ -618,7 +618,7 @@ fn open_checked(path: &std::path::Path) -> Connection {
     let damaged = path.with_extension(format!("db.damaged-{stamp}"));
     let side = |base: &std::path::Path, ext: &str| PathBuf::from(format!("{}{ext}", base.display()));
     let reopen = |why: &str| {
-        eprintln!("streamtube: {why}; keeping the database as it is");
+        eprintln!("BilTube: {why}; keeping the database as it is");
         Connection::open(path).expect("open db")
     };
     if std::fs::rename(path, &damaged).is_err() {
@@ -920,7 +920,7 @@ pub fn history_add(v: &VideoItem) {
         Ok(())
     })();
     if let Err(error) = result {
-        eprintln!("streamtube: could not save watch history: {error}");
+        eprintln!("BilTube: could not save watch history: {error}");
     }
 }
 
@@ -945,7 +945,7 @@ pub fn history_import(v: &VideoItem, watched_at: Option<i64>, progress: f64, dur
         Ok(())
     })();
     if let Err(error) = &result {
-        eprintln!("streamtube: could not import a history entry: {error}");
+        eprintln!("BilTube: could not import a history entry: {error}");
     }
     result.is_ok()
 }
@@ -963,7 +963,7 @@ pub fn history_fill_details(v: &VideoItem) {
         "UPDATE history SET json=?2 WHERE video_id=?1 AND json_extract(json, '$.title') = ''",
         params![v.id, j],
     ) {
-        eprintln!("streamtube: could not update watch history: {error}");
+        eprintln!("BilTube: could not update watch history: {error}");
     }
 }
 
@@ -1004,7 +1004,7 @@ pub fn history_progress(video_id: &str, progress: f64, duration: f64) {
     }
     let result = write_local_progress(&mut db().lock(), video_id, progress, duration, chrono::Utc::now().timestamp_millis());
     if let Err(error) = result {
-        eprintln!("streamtube: could not save playback position: {error}");
+        eprintln!("BilTube: could not save playback position: {error}");
     }
 }
 
@@ -1238,7 +1238,7 @@ fn merge_remote_history(
 
 pub fn history_remove(video_id: &str) {
     if let Err(error) = try_history_remove(video_id) {
-        eprintln!("streamtube: could not remove watch history: {error}");
+        eprintln!("BilTube: could not remove watch history: {error}");
     }
 }
 
@@ -1270,7 +1270,7 @@ pub fn history_clear() {
         Ok(())
     })();
     if let Err(error) = result {
-        eprintln!("streamtube: could not clear watch history: {error}");
+        eprintln!("BilTube: could not clear watch history: {error}");
     }
 }
 

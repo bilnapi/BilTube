@@ -1,12 +1,12 @@
 ﻿; LEGACY alternative installer, NOT compatible with the BilTube Aurora auto-update channel. Use BUILD_BILTUBE.cmd / NSIS for official releases.
 ; Stream Tube installer (Inno Setup 6)
-; Build:  ISCC.exe /DAppVersion=1.2.9 installer\streamtube.iss
+; Build:  ISCC.exe /DAppVersion=1.2.10 installer\streamtube.iss
 ; Needs a release build in target\release and libmpv-2.dll in third_party\mpv.
 
 #ifndef AppVersion
-  #define AppVersion "1.2.9"
+  #define AppVersion "1.2.10"
 #endif
-#define AppName "BilTube Aurora Preview"
+#define AppName "BilTube"
 #define AppExe "streamtube.exe"
 #define Root ".."
 
@@ -20,7 +20,7 @@ AppPublisherURL=https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop
 AppSupportURL=https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/issues
 ; per-user install: no admin prompt, and the in-app updater can replace files
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\{#AppName}
+DefaultDirName={localappdata}\Programs\BilTube Aurora Preview
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableDirPage=auto
@@ -134,5 +134,5 @@ begin
      not FileExists(AppDir + '{#AppExe}') or
      not FileExists(AppDir + 'libmpv-2.dll') or
      (not FileExists(AppDir + 'streamtube.portable') and not FileExists(AppDir + 'README.md')) then
-    Result := 'Select the folder containing BilTube Aurora Preview.';
+    Result := 'Select the folder containing BilTube.';
 end;

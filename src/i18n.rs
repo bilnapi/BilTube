@@ -142,11 +142,7 @@ impl Catalog {
 
     fn messages(&self) -> &HashMap<String, String> {
         self.messages.get_or_init(|| {
-            let messages: HashMap<String, String> = serde_json::from_str(self.source).expect("valid embedded interface catalog");
-            messages.into_iter().map(|(key, value)| (
-                key.replace("Stream Tube", "BilTube"),
-                value.replace("Stream Tube", "BilTube"),
-            )).collect()
+            serde_json::from_str(self.source).expect("valid embedded interface catalog")
         })
     }
 }
