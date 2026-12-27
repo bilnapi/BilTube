@@ -1,4 +1,4 @@
-# BilTube 1.2.12
+# BilTube 1.2.14
 
 An original dark/light accent-driven desktop UI, based on the user's Ember preview (Stream Tube, MIT).
 - Coordinated theme palettes, 8 manual colors and opt-in automatic RGB.
@@ -20,3 +20,5 @@ An original dark/light accent-driven desktop UI, based on the user's Ember previ
 - 1.2.11: restore wheel volume on the whole video player, enabled by default; migrate older profiles once and retain later user preferences. Each notch changes volume by 5 points.
 
 - 1.2.12: show the live volume percentage in a centered, high-contrast video overlay (normal, fullscreen, mini player and PiP). Remove the Import / export settings page and search entries, retaining stored user data.
+
+- 1.2.14: Windows 72-hour trial, offline Ed25519 machine-bound activation, unchanged official installer/profile identifiers for in-place upgrade. Only the public verification key is shipped.

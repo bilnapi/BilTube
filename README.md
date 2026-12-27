@@ -64,7 +64,14 @@
 
 Chọn **Kiểm tra cập nhật** cạnh nút đổi màu giao diện hoặc trong Cài đặt → Giới thiệu. Khi có bản mới, BilTube sẽ kiểm tra tệp cài đặt và có thể tự cập nhật lúc ứng dụng rảnh.
 
-**Bản 1.2.12**
+**Bản 1.2.14 — dùng thử 3 ngày / key vĩnh viễn**
+
+- Bản Windows chính thức dùng thử 72 giờ kể từ lần mở đầu tiên; bản 1.2.12 cập nhật lên sẽ bắt đầu thử nếu máy chưa có bản quyền.
+- Hết hạn, mở màn hình kích hoạt, sao chép mã máy và liên hệ Tuấn Bil để nhận key riêng cho mã máy đó. Kích hoạt ngoại tuyến, không phải đăng nhập tài khoản mới.
+- Mã máy và trạng thái bản quyền được xử lý trên máy; mã máy chỉ được gửi đi nếu người dùng chủ động chia sẻ. Các bản quay lại 1.2.12 không thể bị khóa từ xa.
+- Nâng cấp tại chỗ giữ dữ liệu, lựa chọn thống kê, màu sắc và Auto Update; không cần gỡ bản cũ.
+
+**Các tính năng giữ từ 1.2.12**
 
 - Hiện số phần trăm âm lượng ngay giữa video khi lăn chuột, tự ẩn sau 1,2 giây.
 - Tinh gọn Cài đặt: bỏ mục Nhập / xuất.
@@ -76,7 +83,7 @@ Chọn **Kiểm tra cập nhật** cạnh nút đổi màu giao diện hoặc tr
 
 ## Ủng hộ BilTube
 
-Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil để tiếp tục phát triển và cải thiện ứng dụng. Mọi khoản ủng hộ đều tự nguyện, không bắt buộc để sử dụng BilTube.
+Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil để tiếp tục phát triển và cải thiện ứng dụng. Khoản ủng hộ tự nguyện này tách biệt với việc mua key kích hoạt BilTube.
 
 <table>
   <tr>
@@ -103,11 +110,11 @@ Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil đ�
 <details>
 <summary><strong>Biên dịch từ mã nguồn</strong></summary>
 
-Phiên bản mã nguồn hiện tại: **1.2.12**.
+Phiên bản mã nguồn hiện tại: **1.2.14**.
 
 1. Cài Visual Studio 2022 Build Tools (C++ và Windows SDK), Rust stable x64 MSVC và NSIS 3.x.
 2. Bổ sung runtime DLL theo [hướng dẫn runtime](third_party/RUNTIME.md). Hai tệp DLL không được lưu trong Git.
-3. Chạy `BUILD_BILTUBE.cmd`. Bộ cài nằm tại `dist/BilTube_1.2.12_Setup.exe`.
+3. Chạy `BUILD_BILTUBE.cmd`. Bộ cài nằm tại `dist/BilTube_1.2.14_Setup.exe`.
 4. Kiểm thử trên Windows trước khi phát hành.
 
 Xem [DOC_TRUOC.txt](DOC_TRUOC.txt) để đọc hướng dẫn đầy đủ.
@@ -117,11 +124,12 @@ Xem [DOC_TRUOC.txt](DOC_TRUOC.txt) để đọc hướng dẫn đầy đủ.
 <details>
 <summary><strong>Quy trình phát hành và tương thích Auto Update</strong></summary>
 
-- Sau khi kiểm thử, tạo Release chính thức `v1.2.12` và đính kèm `BilTube_1.2.12_Setup.exe`; các phiên bản tiếp theo sử dụng phiên bản tương ứng.
+- Sau khi kiểm thử, tạo Release chính thức `v1.2.14` và đính kèm `BilTube_1.2.14_Setup.exe`; các phiên bản tiếp theo sử dụng phiên bản tương ứng.
 - Giữ Release **v1.2.8** cùng hai tệp có cùng byte: `BilTube_1.2.8_Setup.exe` và `BilTube_Aurora_1.2.8_Setup.exe` để máy 1.2.5–1.2.7 nâng cấp tự động qua bản cầu nối.
 - Từ v1.2.9 chỉ cần tên bộ cài mới. Auto Update bỏ qua pre-release, draft, tệp không đúng tên và tệp không có SHA-256 hợp lệ do GitHub cung cấp.
 - Người dùng bản cũ chưa có Auto Update cần cài thủ công bản hiện hành.
-- Không đưa token đăng nhập, dữ liệu người dùng, thư mục target/dist hoặc runtime lớn vào lịch sử Git.
+- Không đưa token đăng nhập, dữ liệu người dùng, thư mục target/dist, runtime lớn hoặc khóa bí mật/công cụ tạo key vào lịch sử Git. Chỉ khóa công khai xác minh Ed25519 nằm trong mã nguồn.
+- Bản 1.2.14 thay kênh tải chính sau khi thử bộ cài trên Windows; giữ các bản cầu nối cần thiết cho máy cũ.
 
 </details>
 

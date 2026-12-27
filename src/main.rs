@@ -27,6 +27,8 @@ mod tray;
 mod ui;
 mod updater;
 mod update_feed;
+#[cfg(windows)] mod license;
+#[cfg(windows)] mod license_core;
 
 use gpui_kit::*;
 
@@ -121,9 +123,13 @@ fn main() {
     // one running app: a second launch (e.g. a clicked streamtube: link) hands over and
     // exits before it opens the database the running one is using
     let arg = std::env::args().nth(1).unwrap_or_default();
+    #[cfg(windows)]
+    if arg == "--activate" { license::manage_only(); return; }
     if !display::relaunched() && links::forward_to_running(&arg) {
         return;
     }
+    #[cfg(windows)]
+    if !license::gate() { return; }
     store::init();
     telemetry::start();
     api::web::sweep_cookie_files();
@@ -183,6 +189,21 @@ fn main() {
             })
             .expect("failed to open window");
             perf::mark("window open");
+            #[cfg(windows)]
+            cx.spawn(async move |cx| {
+                loop {
+                    cx.background_executor().timer(std::time::Duration::from_secs(15)).await;
+                    let status = crate::ui::blocking(crate::license::status).await;
+                    if !status.allowed() {
+                        let _ = cx.update(|cx| {
+                            for player in player::controller::tab_players(cx) { player.update(cx, |p,cx| {p.save_progress(true); p.stop(cx);}); }
+                            crate::license::open_manager();
+                            cx.quit();
+                        });
+                        break;
+                    }
+                }
+            }).detach();
             ui::app_icon::apply(cx);
             links::register_scheme();
             perf::mark("icon");

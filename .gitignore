@@ -24,3 +24,11 @@ Android/StreamTube-Android/keystore/
 
 # generated notice (unpacked automatically by BUILD_BILTUBE.cmd)
 /installer/notices/RUST_DEPENDENCY_NOTICES.txt
+
+# Never commit the private license issuer or signing material
+*.pk8
+*.pem
+*.key
+**/private/
+**/keygen/
+**/BilTube_TaoKey_RIENG*

@@ -3925,6 +3925,12 @@ impl AppView {
                         .when(width >= rem * 75., |d| d.child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(p.text).child("Cập nhật")))
                         .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Kiểm tra cập nhật").build(window, cx))
                         .on_click(|_, _, cx| crate::updater::check_now(true,cx)))
+                    .when(cfg!(windows), |d| {
+                        #[cfg(windows)] { d.child(icon_button("biltube-license-toolbar", "lock", cx)
+                            .tooltip(|window,cx| gpui_kit::component::tooltip::Tooltip::new("Bản quyền / Kích hoạt").build(window,cx))
+                            .on_click(|_,_,_| crate::license::open_manager())) }
+                        #[cfg(not(windows))] { d }
+                    })
                     .when(wide, |d| d.child(icon_button("settings", "settings", cx).on_click(cx.listener(|this, _, window, cx| this.go(Route::Settings, window, cx)))))
                     .child(self.account_button(!wide, cx))
                     .child(drag_gap("drag-c").w_3())
