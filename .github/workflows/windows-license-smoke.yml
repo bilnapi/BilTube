@@ -1,0 +1,93 @@
+name: Windows license smoke - BilTube 1.2.14
+on:
+  push:
+    branches: [ci/windows-license-smoke-1.2.14]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  license-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test production entitlement code using Windows registry and DPAPI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = Join-Path $env:RUNNER_TEMP 'BilTubeLicenseSmoke'
+          New-Item -ItemType Directory -Force -Path (Join-Path $p 'src/license') | Out-Null
+          Copy-Item src/license.rs,src/license_core.rs,src/license_public_key.bin,src/update_feed.rs (Join-Path $p 'src')
+          Copy-Item src/license/dialog.rs (Join-Path $p 'src/license')
+          Copy-Item Cargo.lock (Join-Path $p 'Cargo.lock')
+          @'
+          [package]
+          name = "biltube-windows-smoke"
+          version = "0.1.0"
+          edition = "2024"
+          [dependencies]
+          base64 = "0.22"
+          ring = "0.17"
+          sha2 = "0.11"
+          serde = {version = "1", features = ["derive"]}
+          serde_json = "1"
+          dirs = "6"
+          '@ | Set-Content -Encoding utf8 (Join-Path $p 'Cargo.toml')
+          @'
+          mod license_core;
+          mod license;
+          mod update_feed;
+          '@ | Set-Content -Encoding utf8 (Join-Path $p 'src/lib.rs')
+          @'
+          
+          #[cfg(test)]
+          mod windows_native_smoke {
+              use super::*;
+              #[test]
+              fn actual_windows_machine_dpapi_registry_trial_and_recovery() {
+                  let c = code().expect("Windows MachineGuid");
+                  assert_eq!(c.len(), 30);
+                  assert!(c.starts_with("BT-"));
+                  assert!(!activate("BT1.bad-signature"));
+                  let p = b"BilTube native DPAPI test (not a signing key)";
+                  let mut protected = crypt(p, true).expect("DPAPI encrypt");
+                  assert_ne!(&protected, p);
+                  assert_eq!(crypt(&protected,false).expect("DPAPI decrypt"),p);
+                  let idx=protected.len()-1;
+                  protected[idx]^=1;
+                  assert!(crypt(&protected,false).is_none());
+                  let n = now();
+                  let fresh = State::fresh(&c,n);
+                  assert!(save(&fresh));
+                  assert!(disk().unwrap().is_file());
+                  assert!(reg_read(HKCU,REG_PATH,REG_VAL,8).is_some());
+                  assert!(matches!(status(),Status::Trial(s) if s>0 && s<=license_core::TRIAL_SECONDS));
+                  // Deleting one persistence copy must not restart the trial.
+                  std::fs::remove_file(disk().unwrap()).unwrap();
+                  let stored=load(&c,n).expect("registry copy");
+                  assert_eq!(stored.start,n);
+                  let expired=State::fresh(&c,n-license_core::TRIAL_SECONDS);
+                  assert!(save(&expired));
+                  assert_eq!(status(),Status::Expired);
+                  assert!(!activate("invalid"));
+                  assert_eq!(status(),Status::Expired);
+              }
+          }
+          '@ | Add-Content -Encoding utf8 (Join-Path $p 'src/license.rs')
+          Push-Location $p
+          try {
+            cargo test --verbose
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          'Windows native entitlement smoke passed.' | Add-Content $env:GITHUB_STEP_SUMMARY
+  desktop-compile:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile check of official Windows app
+        shell: pwsh
+        run: |
+          cargo check --locked --target x86_64-pc-windows-msvc -j 3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          'Full Windows app compile check passed.' | Add-Content $env:GITHUB_STEP_SUMMARY
