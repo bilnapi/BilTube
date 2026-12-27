@@ -1,0 +1,107 @@
+name: BilTube offline activation roundtrip
+on:
+  push:
+    branches: [ci/windows-activation-roundtrip-1.2.14]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-activation:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate lifetime activation across Windows processes using disposable test issuer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p=Join-Path $env:RUNNER_TEMP 'BilTubeActivationRoundtrip'
+          New-Item -Force -ItemType Directory (Join-Path $p 'src/license') | Out-Null
+          Copy-Item src/license.rs,src/license_core.rs,src/license_public_key.bin (Join-Path $p 'src')
+          Copy-Item src/license/dialog.rs (Join-Path $p 'src/license')
+          Copy-Item Cargo.lock (Join-Path $p 'Cargo.lock')
+          @'
+          [package]
+          name="biltube-activation-roundtrip"
+          version="0.1.0"
+          edition="2024"
+          [dependencies]
+          base64="0.22"
+          ring="0.17"
+          sha2="0.11"
+          serde={version="1", features=["derive"]}
+          serde_json="1"
+          dirs="6"
+          [build-dependencies]
+          ring="0.17"
+          '@ | Set-Content -Encoding utf8 (Join-Path $p 'Cargo.toml')
+          @'
+          use ring::{rand::SystemRandom, signature::{Ed25519KeyPair,KeyPair}};
+          use std::{env,fs,path::PathBuf};
+          fn main() {
+              println!("cargo:rerun-if-changed=build.rs");
+              let out=PathBuf::from(env::var_os("OUT_DIR").unwrap());
+              let key=Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
+              let pair=Ed25519KeyPair::from_pkcs8(key.as_ref()).unwrap();
+              // This key exists only in a disposable test crate on a Windows runner.
+              // The tracked production source and Bil's actual issuer are untouched.
+              fs::write(out.join("disposable-test-issuer.pk8"),key.as_ref()).unwrap();
+              fs::write("src/license_public_key.bin",pair.public_key().as_ref()).unwrap();
+          }
+          '@ | Set-Content -Encoding utf8 (Join-Path $p 'build.rs')
+          @'
+          mod license_core;
+          mod license;
+          '@ | Set-Content -Encoding utf8 (Join-Path $p 'src/lib.rs')
+          @'
+          mod license_core;
+          mod license;
+          fn main(){
+              assert_eq!(license::status(),license_core::Status::Active);
+              println!("Lifetime entitlement accepted by a separate Windows process.");
+          }
+          '@ | Set-Content -Encoding utf8 (Join-Path $p 'src/main.rs')
+          @'
+          
+          #[cfg(test)]
+          mod activation_roundtrip {
+              use super::*;
+              use base64::{Engine as _,engine::general_purpose::URL_SAFE_NO_PAD};
+              use ring::signature::Ed25519KeyPair;
+              fn issue(c:&str)->String{
+                  let k=Ed25519KeyPair::from_pkcs8(include_bytes!(concat!(env!("OUT_DIR"),"/disposable-test-issuer.pk8"))).unwrap();
+                  let sig=k.sign(format!("BilTube License v1 lifetime\n{c}").as_bytes());
+                  format!("BT1.{}",URL_SAFE_NO_PAD.encode(sig.as_ref()))
+              }
+              #[test]
+              fn valid_machine_key_active_wrong_machine_rejected_and_survives_expiry(){
+                  let c=code().expect("MachineGuid");
+                  assert!(matches!(status(),Status::Trial(_)));
+                  let other=if c=="BT-AAAAAA-AAAAAA-AAAAAA-AAAAAA" {"BT-BBBBBB-BBBBBB-BBBBBB-BBBBBB"} else {"BT-AAAAAA-AAAAAA-AAAAAA-AAAAAA"};
+                  assert!(!activate(&issue(other)));
+                  let valid=issue(&c);
+                  assert!(activate(&valid));
+                  assert_eq!(status(),Status::Active);
+                  let n=now();
+                  let state=load(&c,n).expect("persisted signed state");
+                  assert_eq!(state.status(n+license_core::TRIAL_SECONDS*20),Status::Active);
+                  // One remaining valid persistence copy must still unlock it.
+                  std::fs::remove_file(disk().unwrap()).unwrap();
+                  assert_eq!(status(),Status::Active);
+                  assert!(save(&state));
+                  assert!(disk().unwrap().is_file());
+                  assert!(reg_read(HKCU,REG_PATH,REG_VAL,8).is_some());
+              }
+          }
+          '@ | Add-Content -Encoding utf8 (Join-Path $p 'src/license.rs')
+          Push-Location $p
+          try {
+            cargo test --lib
+            if ($LASTEXITCODE -ne 0) { throw 'Activation tests failed' }
+            cargo run
+            if ($LASTEXITCODE -ne 0) { throw 'Separate-process entitlement verification failed' }
+            Remove-ItemProperty 'HKCU:\Software\BilTubeLicensed\Entitlement' -Name StateV2
+            cargo run
+            if ($LASTEXITCODE -ne 0) { throw 'Disk-only entitlement verification failed' }
+          } finally { Pop-Location }
+          'PASS: disposable issuer signed correct machine; wrong machine rejected; valid key outlives trial and survived separate Windows processes and loss of one persistence copy.' | Add-Content $env:GITHUB_STEP_SUMMARY
