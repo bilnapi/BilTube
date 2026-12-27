@@ -49,6 +49,9 @@ pub enum KeyboardFeedback {
     Mute(bool),
 }
 
+/// Duration of the centered volume level indicator.
+pub(crate) const VOLUME_FEEDBACK_MS: u64 = 1200;
+
 const SEEK_DISK_CACHE_LIMIT: u64 = 128 * 1024 * 1024;
 const BACK_CACHE_SIZE: &str = "12MiB";
 
@@ -2176,6 +2179,7 @@ impl Player {
         let shown = match feedback {
             // youtube.com's bezel animation lasts half a second
             KeyboardFeedback::Play | KeyboardFeedback::Pause | KeyboardFeedback::Mute(_) => 600,
+            KeyboardFeedback::Volume(_) => VOLUME_FEEDBACK_MS,
             _ => 900,
         };
         let hide = cx.spawn(async move |this, cx| {

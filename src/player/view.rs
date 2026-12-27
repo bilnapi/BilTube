@@ -1,6 +1,6 @@
 //! Video surface + YouTube-style controls.
 use super::aspect;
-use super::controller::{KeyboardFeedback, Player, CAPTION_MARGIN, caption_align_at, caption_align_frac, caption_size_at, caption_size_frac, caption_size_percent};
+use super::controller::{KeyboardFeedback, Player, CAPTION_MARGIN, VOLUME_FEEDBACK_MS, caption_align_at, caption_align_frac, caption_size_at, caption_size_frac, caption_size_percent};
 use crate::i18n::{t as translate, tf};
 use crate::api::json::format_duration;
 use crate::api::services;
@@ -994,10 +994,14 @@ impl Render for PlayerView {
         }
 
         let player = self.player.read(cx);
+        let feedback = player.keyboard_feedback();
+        let feedback_serial = player.feedback_serial();
+        let big = !self.pip && (ui.fullscreen || ui.windowed);
         if !mini {
-            let big = !self.pip && (ui.fullscreen || ui.windowed);
             let boost = player.boost.map(|before| (before * 2.0).clamp(2.0, 4.0));
-            for layer in feedback_layers(player.keyboard_feedback(), player.feedback_serial(), boost, big) {
+            // Volume is drawn above the other video overlays below so that the
+            // number stays readable even while the playback controls are shown.
+            for layer in feedback_layers(feedback.filter(|f| !matches!(f, KeyboardFeedback::Volume(_))), feedback_serial, boost, big) {
                 root = root.child(layer);
             }
         }
@@ -1077,7 +1081,11 @@ impl Render for PlayerView {
         }
 
         if mini {
-            return root.child(self.render_mini_controls(show, paused, time, duration, radius, cx)).into_any_element();
+            root = root.child(self.render_mini_controls(show, paused, time, duration, radius, cx));
+            if let Some(KeyboardFeedback::Volume(v)) = feedback {
+                root = root.child(volume_feedback_layer(v, feedback_serial, false));
+            }
+            return root.into_any_element();
         }
 
         if let Some(video) = video.filter(|v| ui.shorts && !self.pip && v.is_short) {
@@ -1187,6 +1195,9 @@ impl Render for PlayerView {
                 }
             }
             root = root.child(self.render_controls(time, duration, ui, window, cx));
+        }
+        if let Some(KeyboardFeedback::Volume(v)) = feedback {
+            root = root.child(volume_feedback_layer(v, feedback_serial, big));
         }
         if let Some(m) = self.menu {
             root = root.child(self.render_menu(m, cx));
@@ -1682,10 +1693,43 @@ fn speed_text(speed: f64) -> String {
     format!("{}x", (speed * 100.0).round() / 100.0)
 }
 
-/// youtube.com's feedback over the video: the round "bezel" in the middle that
-/// grows and fades out (play, pause, mute, volume, speed), the box near the top
-/// with the volume or speed, the ripple at the side when seeking, and the "2x"
-/// pill while the video is held. `big` is the fullscreen size.
+/// A single centered, non-interactive volume indicator. The new serial on
+/// every wheel step restarts its fade, so fast scrolling always shows the latest level.
+fn volume_feedback_layer(volume: f64, serial: u64, big: bool) -> AnyElement {
+    let k = if big { 1.5 } else { 1.0 };
+    let glyph = if volume <= 0.0 { "volume-x" } else if volume < 50.0 { "volume-1" } else { "volume-2" };
+    div()
+        .absolute()
+        .inset_0()
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .justify_center()
+                .gap(px(12.0 * k))
+                .min_w(px(128.0 * k))
+                .px(px(20.0 * k))
+                .py(px(13.0 * k))
+                .rounded(px(14.0 * k))
+                .bg(hsla(0., 0., 0.06, 0.86))
+                .border_1()
+                .border_color(hsla(0., 0., 1., 0.15))
+                .text_color(white())
+                .child(icon(glyph).size(px(27.0 * k)).text_color(white()))
+                .child(div().text_size(px(34.0 * k)).font_weight(FontWeight::SEMIBOLD).child(format!("{:.0}%", volume)))
+                .with_animation(("volume-center", serial), Animation::new(Duration::from_millis(VOLUME_FEEDBACK_MS)), |d, t| {
+                    d.opacity(((1.0 - t) * 4.0).min(1.0))
+                }),
+        )
+        .into_any_element()
+}
+
+/// Video feedback: centered volume, animated play/pause/mute/speed glyphs,
+/// speed text near the top, seeking ripple and hold-to-boost pill.
+/// `big` is the fullscreen size.
 pub(crate) fn feedback_layers(feedback: Option<KeyboardFeedback>, serial: u64, boost: Option<f64>, big: bool) -> Vec<AnyElement> {
     let k = if big { 1.5 } else { 1.0 };
     let mut layers = Vec::new();
@@ -1695,7 +1739,6 @@ pub(crate) fn feedback_layers(feedback: Option<KeyboardFeedback>, serial: u64, b
         Some(KeyboardFeedback::Pause) => Some("pause-fill"),
         Some(KeyboardFeedback::Mute(true)) => Some("volume-x"),
         Some(KeyboardFeedback::Mute(false)) => Some("volume-2"),
-        Some(KeyboardFeedback::Volume(v)) => Some(if v <= 0.0 { "volume-x" } else if v < 50.0 { "volume-1" } else { "volume-2" }),
         Some(KeyboardFeedback::Speed(_)) => Some("gauge"),
         _ => None,
     };
@@ -1724,8 +1767,11 @@ pub(crate) fn feedback_layers(feedback: Option<KeyboardFeedback>, serial: u64, b
         );
     }
 
+    if let Some(KeyboardFeedback::Volume(v)) = feedback {
+        layers.push(volume_feedback_layer(v, serial, big));
+    }
+
     let text = match feedback {
-        Some(KeyboardFeedback::Volume(v)) => Some(tf!("{0}%", v.round())),
         Some(KeyboardFeedback::Speed(speed)) => Some(speed_text(speed)),
         _ => None,
     };

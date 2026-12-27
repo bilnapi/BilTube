@@ -17,7 +17,6 @@ enum Section {
     Subscriptions,
     Privacy,
     Downloads,
-    Data,
     About,
 }
 
@@ -32,7 +31,6 @@ const SECTIONS: &[(Section, &str, &str)] = &[
     (Section::Subscriptions, "Subscriptions", "tv"),
     (Section::Privacy, "Privacy", "lock"),
     (Section::Downloads, "Downloads", "download"),
-    (Section::Data, "Import / export", "database"),
     (Section::About, "About", "info"),
 ];
 
@@ -1381,49 +1379,6 @@ impl SettingsPage {
             ))
     }
 
-    fn data(&self, cx: &mut Context<Self>) -> Div {
-        let p = pal(cx);
-        let n_subs = store::subscriptions().len();
-        let n_hist = store::progress_map().len();
-        let n_pl = store::playlists().len();
-        div()
-            .flex()
-            .flex_col()
-            .gap_6()
-            .child(div().text_sm().text_color(p.text2).child(tf!("{0} subscriptions, {1} history entries, {2} playlists, stored in {3}", n_subs, n_hist, n_pl, store::data_dir().display())))
-            .child(
-                card(cx)
-                    .child(row(
-                        "Import",
-                        "Takeout, NewPipe, FreeTube, OPML or BilTube backup",
-                        pill("imp", Some("upload"), "Choose file…", cx).on_click(|_, _, cx| {
-                            let rx = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: true, prompt: Some("Import".into()) });
-                            cx.spawn(async move |cx| {
-                                if let Ok(Ok(Some(paths))) = rx.await {
-                                    for path in paths {
-                                        let res = blocking(move || crate::import::import_file(&path)).await;
-                                        let _ = cx.update(|cx| {
-                                            match res {
-                                                Ok(r) => toast(cx, r.to_string()),
-                                                Err(e) => toast(cx, tf!("Import failed: {0}", e)),
-                                            }
-                                            cx.set_global(crate::ui::cards::Watched(store::progress_map()));
-                                            apply_theme(None, cx);
-                                        });
-                                    }
-                                }
-                            })
-                            .detach();
-                        }),
-                        cx,
-                    ))
-                    .child(row("Export full backup", "", export_button("exp-all", "BilTube_Backup.json", ExportKind::Backup, cx), cx))
-                    .child(row("Export subscriptions (NewPipe JSON)", "", export_button("exp-np", "subscriptions.json", ExportKind::Subs, cx), cx))
-                    .child(row("Export subscriptions (YouTube CSV)", "", export_button("exp-csv", "subscriptions.csv", ExportKind::Subs, cx), cx))
-                    .child(row("Export subscriptions (OPML)", "For RSS readers", export_button("exp-opml", "subscriptions.opml", ExportKind::Subs, cx), cx)),
-            )
-    }
-
     fn about(&self, cx: &mut Context<Self>) -> Div {
         card(cx)
             .child(row("BilTube", &tf!("Version {0}", env!("CARGO_PKG_VERSION")), div(), cx))
@@ -1431,34 +1386,6 @@ impl SettingsPage {
             .child(row_text("Phiên bản mới", &crate::updater::status_text(cx), pill("biltube-check-update", Some("refresh-cw"), "Kiểm tra cập nhật", cx).on_click(|_, _, cx| crate::updater::check_now(true,cx)), cx))
     }
 
-}
-
-#[derive(Clone, Copy)]
-enum ExportKind {
-    Backup,
-    Subs,
-}
-
-fn export_button(id: &'static str, name: &'static str, kind: ExportKind, cx: &App) -> Stateful<Div> {
-    pill(id, Some("download"), "Export…", cx).on_click(move |_, _, cx| {
-        let dir = dirs::document_dir().unwrap_or_else(std::env::temp_dir);
-        let rx = cx.prompt_for_new_path(&dir, Some(name));
-        cx.spawn(async move |cx| {
-            if let Ok(Ok(Some(path))) = rx.await {
-                let p2 = path.clone();
-                let res = blocking(move || match kind {
-                    ExportKind::Backup => crate::import::export_backup(&p2),
-                    ExportKind::Subs => crate::import::export_subscriptions(&p2),
-                })
-                .await;
-                let _ = cx.update(|cx| match res {
-                    Ok(_) => toast(cx, tf!("Exported to {0}", path.display())),
-                    Err(e) => toast(cx, tf!("Export failed: {0}", e)),
-                });
-            }
-        })
-        .detach();
-    })
 }
 
 impl Render for SettingsPage {
@@ -1528,7 +1455,6 @@ impl Render for SettingsPage {
             Section::Subscriptions => this.subscriptions(cx),
             Section::Privacy => this.privacy(cx),
             Section::Downloads => this.downloads(cx),
-            Section::Data => this.data(cx),
             Section::About => this.about(cx),
         };
         if !query.is_empty() {
@@ -1565,7 +1491,6 @@ impl Render for SettingsPage {
             Section::Subscriptions => self.subscriptions(cx),
             Section::Privacy => self.privacy(cx),
             Section::Downloads => self.downloads(cx),
-            Section::Data => self.data(cx),
             Section::About => self.about(cx),
         };
         let title = SECTIONS.iter().find(|s| s.0 == self.section).map(|s| t(s.1)).unwrap_or("");
