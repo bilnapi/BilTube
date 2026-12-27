@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Ứng dụng xem video dành cho Windows · Giao diện tiếng Việt · Tùy biến theo sở thích</strong>
+  <strong>Trình phát video cho Windows · Tiếng Việt · Màu sắc của riêng bạn</strong>
 </p>
 
 <p align="center">
@@ -14,38 +14,43 @@
 
 <p align="center">
   <a href="https://github.com/bilnapi/BilTube/releases/latest"><img alt="Tải BilTube — phiên bản mới nhất" src="https://img.shields.io/badge/T%E1%BA%A2I%20BILTUBE-8b50ef?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
+  <a href="#ủng-hộ-biltube"><img alt="Ủng hộ BilTube" src="https://img.shields.io/badge/%E1%BB%A6NG%20H%E1%BB%98-F0307E?style=for-the-badge"></a>
 </p>
 
 <p align="center">
-  <a href="#tính-năng">Tính năng</a> · <a href="#cài-đặt">Cài đặt</a> · <a href="#cập-nhật">Cập nhật</a> · <a href="https://github.com/bilnapi/BilTube/releases">Lịch sử phiên bản</a>
+  <a href="#tính-năng">Tính năng</a> · <a href="#cài-đặt">Cài đặt</a> · <a href="#cập-nhật">Cập nhật</a> · <a href="#ủng-hộ-biltube">Ủng hộ</a> · <a href="https://github.com/bilnapi/BilTube/releases">Các phiên bản</a>
 </p>
 
 ---
 
 ## Tính năng
 
-| 🎬 Trình phát | 🎨 Giao diện |
-| :--- | :--- |
-| Xem video, Shorts, chế độ toàn màn hình và trình phát thu nhỏ. | Thay đổi màu chủ đề, chế độ RGB và giao diện tiếng Việt. |
-| 🔊 **Điều khiển âm lượng** | 📚 **Thư viện cá nhân** |
-| Lăn chuột trên video để tăng/giảm 5% mỗi nấc. Hiện phần trăm âm lượng ngay giữa video. | Quản lý tài khoản, lịch sử xem, kênh đăng ký và danh sách phát. |
-| 🔄 **Auto Update** | 🔒 **Quyền riêng tư** |
-| Nhận bản phát hành chính thức, xác thực SHA-256 và cập nhật khi ứng dụng rảnh. | Thống kê sử dụng chỉ gửi khi người dùng đồng ý; có thể bật/tắt trong Cài đặt. |
+<p align="center">
+  <img src="docs/media/biltube-features.webp" alt="Minh họa chỉnh âm lượng, tùy chỉnh màu RGB và cập nhật tự động" width="100%">
+</p>
+
+| 🔊 Điều khiển âm lượng | 🎨 Cá nhân hóa | 🔄 Auto Update |
+| :--- | :--- | :--- |
+| Lăn chuột tăng/giảm 5% mỗi nấc, hiện phần trăm ngay giữa video. | Tùy chỉnh giao diện tiếng Việt, màu chủ đề và chế độ RGB. | Kiểm tra bản phát hành chính thức, xác thực SHA-256, cập nhật khi ứng dụng rảnh. |
+
+| 🎬 Trình phát linh hoạt | 📚 Thư viện cá nhân | 🔒 Quyền riêng tư |
+| :--- | :--- | :--- |
+| Video, Shorts, toàn màn hình và trình phát thu nhỏ. | Kênh đăng ký, lịch sử xem, tài khoản và danh sách phát. | Thống kê tùy chọn, chỉ gửi khi có sự đồng ý và có thể bật/tắt trong Cài đặt. |
 
 ### Màu sắc theo sở thích
 
 <p align="center">
-  <img src="assets/accent/ff0033.png" alt="Đỏ" width="62">
-  <img src="assets/accent/f0307e.png" alt="Hồng" width="62">
-  <img src="assets/accent/8b50ef.png" alt="Tím" width="62">
-  <img src="assets/accent/3ea6ff.png" alt="Xanh dương" width="62">
-  <img src="assets/accent/00bfa5.png" alt="Xanh ngọc" width="62">
-  <img src="assets/accent/2ba640.png" alt="Xanh lá" width="62">
-  <img src="assets/accent/ffa000.png" alt="Cam" width="62">
-  <img src="assets/accent/ab47bc.png" alt="Tím hồng" width="62">
+  <img src="assets/accent/ff0033.png" alt="Đỏ" width="54">
+  <img src="assets/accent/f0307e.png" alt="Hồng" width="54">
+  <img src="assets/accent/8b50ef.png" alt="Tím" width="54">
+  <img src="assets/accent/3ea6ff.png" alt="Xanh dương" width="54">
+  <img src="assets/accent/00bfa5.png" alt="Xanh ngọc" width="54">
+  <img src="assets/accent/2ba640.png" alt="Xanh lá" width="54">
+  <img src="assets/accent/ffa000.png" alt="Cam" width="54">
+  <img src="assets/accent/ab47bc.png" alt="Tím hồng" width="54">
 </p>
 
-<p align="center"><sub>Các biểu tượng màu của BilTube đang có trong ứng dụng. Hình trình phát trên banner là minh họa, không phải ảnh chụp giao diện thực tế.</sub></p>
+<p align="center"><sub>Biểu tượng màu thật của BilTube. Banner và hình tính năng là minh họa, không phải ảnh chụp ứng dụng.</sub></p>
 
 ## Cài đặt
 
@@ -66,6 +71,30 @@ Chọn **Kiểm tra cập nhật** cạnh nút đổi màu giao diện hoặc tr
 - Giữ dữ liệu cũ, giao diện đổi màu và Auto Update.
 
 [Xem toàn bộ các bản phát hành](https://github.com/bilnapi/BilTube/releases).
+
+---
+
+## Ủng hộ BilTube
+
+Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil để tiếp tục phát triển và cải thiện ứng dụng. Mọi khoản ủng hộ đều tự nguyện, không bắt buộc để sử dụng BilTube.
+
+<table>
+  <tr>
+    <td align="center" width="40%">
+      <a href="assets/support.jpg"><img src="assets/support.jpg" alt="VietQR MB Bank của Phan Thanh Tuấn" width="250"></a>
+      <br>
+      <sub>Quét mã VietQR hoặc bấm để mở ảnh gốc</sub>
+    </td>
+    <td>
+      <h3>MB Bank · Ngân hàng Quân đội</h3>
+      <p><strong>Chủ tài khoản:</strong> PHAN THANH TUAN</p>
+      <p><strong>Số tài khoản:</strong> <code>0939908865</code></p>
+      <p><strong>Nội dung gợi ý:</strong> Ung ho BilTube</p>
+      <p>❤️ <strong>Cảm ơn bạn đã đồng hành cùng BilTube!</strong></p>
+      <sub>Vui lòng kiểm tra tên người nhận trước khi chuyển khoản.</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
