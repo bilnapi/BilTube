@@ -14,10 +14,10 @@ InstallDir "$LOCALAPPDATA\Programs\BilTube Aurora Preview"
 InstallDirRegKey HKCU "Software\BilTubeAuroraPreview" "InstallDir"
 RequestExecutionLevel user
 SetCompressor zlib
-VIProductVersion "1.2.10.0"
+VIProductVersion "1.2.11.0"
 VIAddVersionKey "ProductName" "BilTube"
 VIAddVersionKey "FileDescription" "BilTube Setup"
-VIAddVersionKey "FileVersion" "1.2.10"
+VIAddVersionKey "FileVersion" "1.2.11"
 VIAddVersionKey "LegalCopyright" "BilTube | Stream Tube (MIT): Avaneesh Inamdar"
 VIAddVersionKey "CompanyName" "BilTube"
 !define MUI_ICON "..\assets\streamtube.ico"
@@ -140,7 +140,7 @@ Section "BilTube"
   CreateShortcut "$SMPROGRAMS\BilTube.lnk" "$INSTDIR\BilTubeAurora.exe" "" "$INSTDIR\BilTubeAurora.ico"
   WriteRegStr HKCU "Software\BilTubeAuroraPreview" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayName" "BilTube"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.10"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.11"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayIcon" "$INSTDIR\BilTubeAurora.exe,0"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "NoModify" 1

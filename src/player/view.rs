@@ -777,13 +777,18 @@ impl Render for PlayerView {
             .overflow_hidden()
             .when(mini, |d| d.rounded_t(radius))
             .when(round_all, |d| d.rounded_xl())
-            // mouse wheel = volume in the mini player and picture-in-picture
-            .when(mini || self.pip, |d| {
+            // Handle the wheel across the video surface, including controls and
+            // overlays. Child volume controls stop propagation, avoiding double steps.
+            // Outside this player the page keeps its normal wheel scrolling.
+            .when(mini || self.pip || settings.video_wheel_volume, |d| {
                 d.on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| {
                     if crate::ui::music::scroll_volume_of(ev, &this.player, cx) {
                         this.player.update(cx, |p, cx| {
                             p.show_keyboard_feedback(KeyboardFeedback::Volume(p.volume), cx)
                         });
+                        if !this.mini && !this.pip {
+                            this.poke(cx);
+                        }
                     }
                 }))
             })
@@ -889,14 +894,6 @@ impl Render for PlayerView {
                 .id("click-layer")
                 .absolute()
                 .inset_0()
-                .when(settings.video_wheel_volume && !mini && !self.pip, |layer| {
-                    layer.on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| {
-                        if crate::ui::music::scroll_volume_of(ev, &this.player, cx) {
-                            this.player.update(cx, |p, cx| p.show_keyboard_feedback(KeyboardFeedback::Volume(p.volume), cx));
-                            this.poke(cx);
-                        }
-                    }))
-                })
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(|this, ev: &MouseDownEvent, _, cx| {
@@ -2290,8 +2287,8 @@ impl PlayerView {
                             cx.notify();
                         }
                     }))
-                    // the wheel over the mute button or the slider changes the volume,
-                    // and only there: anywhere else the page scrolls as usual
+                    // Always retain wheel control over the mute button and slider,
+                    // even when wheel control over the rest of the video is disabled.
                     .on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| {
                         if crate::ui::music::scroll_volume_of(ev, &this.player, cx) {
                             // the same level popup as the up/down keys

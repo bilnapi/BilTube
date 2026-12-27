@@ -1,4 +1,4 @@
-BilTube 1.2.10 — third-party notices
+BilTube 1.2.11 — third-party notices
 BilTube custom branding and modifications: Tuan Bil, 2026.
 Original Stream Tube (MIT): Avaneesh Inamdar. See LICENSE.txt.
 Upstream: https://github.com/StreamTubeProject/Stream-Tube-Desktop

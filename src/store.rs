@@ -187,6 +187,8 @@ pub struct Settings {
     pub controls_shade: String,
     pub double_click_fullscreen: bool,
     pub video_wheel_volume: bool,
+    /// Marks profiles migrated to the 1.2.11 wheel-volume default.
+    pub video_wheel_volume_initialized: bool,
     pub original_audio: bool,
     /// play a muted preview when the pointer rests on a thumbnail
     pub hover_preview: bool,
@@ -350,7 +352,8 @@ impl Default for Settings {
             exit_fullscreen_at_end: true,
             controls_shade: "default".into(),
             double_click_fullscreen: true,
-            video_wheel_volume: false,
+            video_wheel_volume: true,
+            video_wheel_volume_initialized: true,
             original_audio: true,
             hover_preview: true,
         }
@@ -386,16 +389,33 @@ fn load_settings() -> Settings {
         })
     });
     let Some(raw) = raw else { return Settings::default() };
+    let migrate_wheel = wheel_volume_needs_migration(&raw);
     let s = settings_from_value(raw);
-    // the file is the copy that survives; write it the first time
-    if !settings_file().exists() {
+    // Persist the one-time migration as well as the first settings file.
+    if migrate_wheel || !settings_file().exists() {
         let _ = write_settings_file(&s);
     }
     s
 }
 
+fn wheel_volume_needs_migration(raw: &serde_json::Value) -> bool {
+    raw.get("video_wheel_volume_initialized").and_then(serde_json::Value::as_bool) != Some(true)
+}
+
 /// Builds settings from stored JSON, keeping every field that parses.
+/// Legacy profiles had wheel volume disabled by default. Restore it once;
+/// after that the user's choice (including turning it off) is respected.
 pub(crate) fn settings_from_value(raw: serde_json::Value) -> Settings {
+    let migrate_wheel = wheel_volume_needs_migration(&raw);
+    let mut s = decode_settings(raw);
+    if migrate_wheel {
+        s.video_wheel_volume = true;
+    }
+    s.video_wheel_volume_initialized = true;
+    s
+}
+
+fn decode_settings(raw: serde_json::Value) -> Settings {
     if let Ok(s) = serde_json::from_value::<Settings>(raw.clone()) {
         return s;
     }
@@ -1829,11 +1849,21 @@ mod settings_tests {
     }
 
     #[test]
-    fn video_wheel_volume_is_opt_in() {
-        let old = settings_from_value(serde_json::json!({}));
-        assert!(!old.video_wheel_volume);
-        let enabled = Settings { video_wheel_volume: true, ..old };
-        assert!(settings_from_value(serde_json::to_value(enabled).unwrap()).video_wheel_volume);
+    fn video_wheel_volume_is_on_by_default_and_migrates_once() {
+        assert!(Settings::default().video_wheel_volume);
+        for raw in [serde_json::json!({}), serde_json::json!({"video_wheel_volume": false, "hide_shorts": true}), serde_json::json!({"video_wheel_volume": true}), serde_json::json!({"video_wheel_volume": false, "default_quality": "bad"})] {
+            assert!(wheel_volume_needs_migration(&raw));
+            let migrated = settings_from_value(raw.clone());
+            assert!(migrated.video_wheel_volume);
+            assert!(migrated.video_wheel_volume_initialized);
+            if raw.get("hide_shorts").is_some() {
+                assert!(migrated.hide_shorts);
+            }
+            let off = Settings { video_wheel_volume: false, ..migrated };
+            let saved = serde_json::to_value(off).unwrap();
+            assert!(!wheel_volume_needs_migration(&saved));
+            assert!(!settings_from_value(saved).video_wheel_volume);
+        }
     }
 
     #[test]
