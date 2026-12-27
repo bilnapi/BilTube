@@ -8,23 +8,23 @@ Var UpdateMode
 Var UpdatePid
 Var UsageChoice
 Var UsageCheckbox
-Name "BilTube Aurora Preview"
+Name "BilTube"
 OutFile "${OUTPUT_EXE}"
 InstallDir "$LOCALAPPDATA\Programs\BilTube Aurora Preview"
 InstallDirRegKey HKCU "Software\BilTubeAuroraPreview" "InstallDir"
 RequestExecutionLevel user
 SetCompressor zlib
-VIProductVersion "1.2.6.0"
-VIAddVersionKey "ProductName" "BilTube Aurora Preview"
-VIAddVersionKey "FileDescription" "BilTube Aurora Preview Setup"
-VIAddVersionKey "FileVersion" "1.2.6"
+VIProductVersion "1.2.7.0"
+VIAddVersionKey "ProductName" "BilTube"
+VIAddVersionKey "FileDescription" "BilTube Setup"
+VIAddVersionKey "FileVersion" "1.2.7"
 VIAddVersionKey "LegalCopyright" "BilTube | Stream Tube (MIT): Avaneesh Inamdar"
 VIAddVersionKey "CompanyName" "BilTube"
 !define MUI_ICON "..\assets\streamtube.ico"
 !define MUI_UNICON "..\assets\streamtube.ico"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "BilTube Aurora Preview"
-!define MUI_WELCOMEPAGE_TEXT "Bản thử nghiệm giao diện Aurora cho Windows 10/11 x64. Thoát hẳn bản Ember/Aurora đang mở trước khi cài. Bản thử giữ thư mục riêng; shortcut ngoài Desktop sẽ tên BilTube."
+!define MUI_WELCOMEPAGE_TITLE "BilTube"
+!define MUI_WELCOMEPAGE_TEXT "BilTube cho Windows 10/11 x64. Thoát hẳn BilTube đang mở trước khi cài. Bản nâng cấp giữ dữ liệu và cài đặt; shortcut ngoài Desktop có tên BilTube."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\BilTubeAurora.exe"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -109,7 +109,7 @@ Function UsageConsentLeave
     StrCpy $UsageChoice "yes"
   ${EndIf}
 FunctionEnd
-Section "BilTube Aurora Preview"
+Section "BilTube"
   SetShellVarContext current
   SetOutPath "$INSTDIR"
   ClearErrors
@@ -127,7 +127,7 @@ Section "BilTube Aurora Preview"
   File "${STAGE_DIR}\vulkan\LICENSE.txt"
   SetOutPath "$INSTDIR"
   IfErrors 0 +3
-    MessageBox MB_OK|MB_ICONSTOP "Không thể chép đủ tệp. Thoát hẳn BilTube Aurora rồi thử lại." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "Không thể chép đủ tệp. Thoát hẳn BilTube rồi thử lại." /SD IDOK
     Abort
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   ClearErrors
@@ -136,10 +136,11 @@ Section "BilTube Aurora Preview"
     MessageBox MB_OK|MB_ICONSTOP "Không thể tạo shortcut BilTube trên Desktop." /SD IDOK
     Abort
   Delete "$DESKTOP\BilTube Aurora Preview.lnk"
-  CreateShortcut "$SMPROGRAMS\BilTube Aurora Preview.lnk" "$INSTDIR\BilTubeAurora.exe" "" "$INSTDIR\BilTubeAurora.ico"
+  Delete "$SMPROGRAMS\BilTube Aurora Preview.lnk"
+  CreateShortcut "$SMPROGRAMS\BilTube.lnk" "$INSTDIR\BilTubeAurora.exe" "" "$INSTDIR\BilTubeAurora.ico"
   WriteRegStr HKCU "Software\BilTubeAuroraPreview" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayName" "BilTube Aurora Preview"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.6"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayName" "BilTube"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.7"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayIcon" "$INSTDIR\BilTubeAurora.exe,0"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "NoModify" 1
@@ -171,6 +172,7 @@ Section "Uninstall"
   Delete "$DESKTOP\BilTube.lnk"
   Delete "$DESKTOP\BilTube Aurora Preview.lnk"
   Delete "$SMPROGRAMS\BilTube Aurora Preview.lnk"
+  Delete "$SMPROGRAMS\BilTube.lnk"
   Delete "$INSTDIR\BilTubeAurora.exe"
   Delete "$INSTDIR\BilTubeAurora.ico"
   Delete "$INSTDIR\libmpv-2.dll"

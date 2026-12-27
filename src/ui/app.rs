@@ -3733,7 +3733,7 @@ impl AppView {
         // buttons always fit (they used to be pushed off the right edge)
         let width = window.viewport_size().width;
         let rem = window.rem_size();
-        let roomy = width >= rem * 62.5;
+        let roomy = width >= rem * 66.;
         let wide = width >= rem * 56.;
         let bar = div()
             .id("topbar")
@@ -3915,6 +3915,16 @@ impl AppView {
                         .on_click(|ev, window, cx| open_support(ev.position(), window, cx)))
                     .child(icon_button("appearance", "palette", cx).bg(p.accent.opacity(0.14))
                         .on_click(|ev, window, cx| open_quick_appearance(ev.position(), window, cx)))
+                    .child(div().id("biltube-check-update-toolbar").flex().flex_none().items_center().justify_center()
+                        .gap_2().h_10().rounded_lg().cursor_pointer()
+                        .when(width >= rem * 75., |d| d.px_3())
+                        .when(width < rem * 75., |d| d.w_10())
+                        .bg(p.accent.opacity(0.14)).hover(move |d| d.bg(p.hover))
+                        .active(move |d| d.bg(p.pressed()))
+                        .child(icon("refresh-cw").size_5().text_color(p.text))
+                        .when(width >= rem * 75., |d| d.child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(p.text).child("Cập nhật")))
+                        .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Kiểm tra cập nhật").build(window, cx))
+                        .on_click(|_, _, cx| crate::updater::check_now(true,cx)))
                     .when(wide, |d| d.child(icon_button("settings", "settings", cx).on_click(cx.listener(|this, _, window, cx| this.go(Route::Settings, window, cx)))))
                     .child(self.account_button(!wide, cx))
                     .child(drag_gap("drag-c").w_3())

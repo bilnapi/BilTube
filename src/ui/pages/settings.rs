@@ -16,7 +16,6 @@ enum Section {
     Content,
     Subscriptions,
     Privacy,
-    Network,
     Downloads,
     Data,
     About,
@@ -32,7 +31,6 @@ const SECTIONS: &[(Section, &str, &str)] = &[
     (Section::Content, "Content filters", "funnel"),
     (Section::Subscriptions, "Subscriptions", "tv"),
     (Section::Privacy, "Privacy", "lock"),
-    (Section::Network, "Backend & network", "network"),
     (Section::Downloads, "Downloads", "download"),
     (Section::Data, "Import / export", "database"),
     (Section::About, "About", "info"),
@@ -70,8 +68,6 @@ impl SettingsPage {
             ("region", s.region.clone(), "US", |s, v| s.region = v.to_uppercase()),
             ("language", s.language.clone(), "en", |s, v| s.language = v),
             ("sb_server", s.sponsorblock_server.clone(), "https://sponsor.ajay.app", |s, v| s.sponsorblock_server = v),
-            ("ytdlp", s.ytdlp_path.clone(), "yt-dlp (from PATH)", |s, v| s.ytdlp_path = v),
-            ("proxy", s.proxy.clone(), "e.g. socks5://127.0.0.1:9050 or http://host:port", |s, v| s.proxy = v),
             ("external", s.external_player.clone(), "Automatic", |s, v| s.external_player = v),
             ("download_dir", s.download_dir.clone(), "Download folder", |s, v| s.download_dir = v),
             ("download_name", s.download_name.clone(), "{title} [{id}]", |s, v| s.download_name = v),
@@ -1337,72 +1333,6 @@ impl SettingsPage {
             }), cx))
     }
 
-    fn network(&self, cx: &mut Context<Self>) -> Div {
-        let s = store::settings_snapshot();
-        card(cx)
-            .child(row(
-                "Playback client",
-                "Which YouTube app Stream Tube presents itself as to get video streams. Try another one if videos stop playing or fail to load.",
-                self.choice(
-                    "sb2",
-                    &[
-                        ("auto".to_string(), "Auto (recommended)"),
-                        ("tv".to_string(), "TV (plays with your sign-in)"),
-                        ("visionos".to_string(), "visionOS"),
-                        ("android_vr".to_string(), "Android VR"),
-                        ("ytdlp".to_string(), "yt-dlp"),
-                    ],
-                    if s.stream_backend == "innertube" { "visionos".to_string() } else { s.stream_backend.clone() },
-                    |s, v| {
-                        s.stream_backend = v;
-                        crate::api::streams::clear_cache();
-                    },
-                    cx,
-                ),
-                cx,
-            ))
-            .when(cfg!(target_os = "linux"), |d| {
-                d.child(row(
-                    "Display server",
-                    "On Wayland desktops, X11 runs through XWayland. Choose X11 if the window doesn't appear. Takes effect after restart",
-                    self.choice(
-                        "display",
-                        &[("auto".to_string(), "Auto"), ("wayland".to_string(), "Wayland"), ("x11".to_string(), "X11")],
-                        s.display_server.clone(),
-                        |s, v| s.display_server = v,
-                        cx,
-                    ),
-                    cx,
-                ))
-            })
-            .child(row(
-                "yt-dlp path",
-                &match &self.ytdlp_version {
-                    Some(v) => tf!("Detected yt-dlp {0}", v),
-                    None => "yt-dlp not found — install it for downloads in all qualities and the fallback extractor".into(),
-                },
-                text_field(&self.input("ytdlp"), 320., cx),
-                cx,
-            ))
-            .child(row("Use IPv4 only", "Force IPv4 for new requests. Turn this off if YouTube flags your IPv4 connection.", switch("ipv4", s.ipv4_only, |s, v| s.ipv4_only = v, cx), cx))
-            .child(row("Proxy", "Restart required", text_field(&self.input("proxy"), 320., cx), cx))
-            .child(row("Update yt-dlp", "", pill("ytu", Some("refresh-cw"), "Update", cx).on_click(|_, _, cx| {
-                cx.spawn(async move |cx| {
-                    let out = blocking(|| {
-                        crate::api::streams::ytdlp_path().map(|p| {
-                            let mut c = std::process::Command::new(p);
-                            c.arg("-U");
-                            crate::api::streams::hide_window(&mut c);
-                            c.output().map(|o| String::from_utf8_lossy(&o.stdout).lines().last().unwrap_or("").to_string()).unwrap_or_else(|e| e.to_string())
-                        })
-                    })
-                    .await;
-                    let _ = cx.update(|cx| toast(cx, out.unwrap_or_else(|| "yt-dlp not found".into())));
-                })
-                .detach();
-            }), cx))
-    }
-
     fn downloads(&self, cx: &mut Context<Self>) -> Div {
         let s = store::settings_snapshot();
         card(cx)
@@ -1495,19 +1425,12 @@ impl SettingsPage {
     }
 
     fn about(&self, cx: &mut Context<Self>) -> Div {
-        let mpv = crate::player::mpv::available();
         card(cx)
-            .child(row("BilTube Aurora", &tf!("Version {0}", env!("CARGO_PKG_VERSION")), div(), cx))
-            .child(row("Video engine", if mpv { "libmpv" } else if cfg!(windows) { "libmpv-2.dll not found" } else { "libmpv not found (install the libmpv package)" }, div(), cx))
-            .child(row("yt-dlp", self.ytdlp_version.as_deref().unwrap_or("not installed"), div(), cx))
-            .child(row_text("Tự động cập nhật", "Tự tải bản phát hành chính thức từ GitHub BilTube; chờ khi không phát hoặc tải video rồi khởi động lại.", switch("biltube-auto-update", store::settings_snapshot().auto_update, |s,v| s.auto_update=v, cx), cx))
+            .child(row("BilTube", &tf!("Version {0}", env!("CARGO_PKG_VERSION")), div(), cx))
+            .child(row_text("Tự động cập nhật", "Tự tải bản phát hành chính thức; chờ khi không phát hoặc tải video rồi khởi động lại.", switch("biltube-auto-update", store::settings_snapshot().auto_update, |s,v| s.auto_update=v, cx), cx))
             .child(row_text("Phiên bản mới", &crate::updater::status_text(cx), pill("biltube-check-update", Some("refresh-cw"), "Kiểm tra cập nhật", cx).on_click(|_, _, cx| crate::updater::check_now(true,cx)), cx))
-            .child(row_text("GitHub BilTube", "Kênh phát hành chính thức", pill("biltube-release-page", Some("external-link"), "Mở", cx).on_click(|_, _, _| {let _=open::that(crate::updater::RELEASES_PAGE);}), cx))
-            .child(row("Stream Tube (MIT)", "Avaneesh Inamdar — mã nguồn gốc", pill("upd-page", Some("external-link"), "Open", cx).on_click(|_, _, _| {
-                let _ = open::that("https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop");
-            }), cx))
-
     }
+
 }
 
 #[derive(Clone, Copy)]
@@ -1604,7 +1527,6 @@ impl Render for SettingsPage {
             Section::Content => this.content(cx),
             Section::Subscriptions => this.subscriptions(cx),
             Section::Privacy => this.privacy(cx),
-            Section::Network => this.network(cx),
             Section::Downloads => this.downloads(cx),
             Section::Data => this.data(cx),
             Section::About => this.about(cx),
@@ -1642,7 +1564,6 @@ impl Render for SettingsPage {
             Section::Content => self.content(cx),
             Section::Subscriptions => self.subscriptions(cx),
             Section::Privacy => self.privacy(cx),
-            Section::Network => self.network(cx),
             Section::Downloads => self.downloads(cx),
             Section::Data => self.data(cx),
             Section::About => self.about(cx),

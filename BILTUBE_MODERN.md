@@ -1,4 +1,4 @@
-# BilTube Aurora Preview 1.2.6
+# BilTube 1.2.7
 
 An original dark/light accent-driven desktop UI, based on the user's Ember preview (Stream Tube, MIT).
 - Coordinated theme palettes, 8 manual colors and opt-in automatic RGB.
@@ -10,4 +10,4 @@ An original dark/light accent-driven desktop UI, based on the user's Ember previ
 
 - Integrated BilTube-only automatic updates using stable GitHub Release assets, exact filenames, mandatory SHA-256 verification, silent NSIS handover and automatic restart.
 
-- 1.2.6: version-only test release to validate Auto Update from 1.2.5; no feature changes.
+- 1.2.7: BilTube display name, simplified About and settings navigation, toolbar update check next to the palette. Existing update channel and settings preserved.
