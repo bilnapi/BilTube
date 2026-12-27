@@ -1,0 +1,162 @@
+name: BilTube 1.2.14 Windows installer upgrade
+on:
+  push:
+    branches: [ci/windows-upgrade-1.2.14]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-build-and-upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and verify official 1.2.12 baseline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $old = Join-Path $env:RUNNER_TEMP 'BilTube_1.2.12_Setup.exe'
+          Invoke-WebRequest 'https://github.com/bilnapi/BilTube/releases/download/v1.2.12/BilTube_1.2.12_Setup.exe' -OutFile $old
+          if ((Get-Item $old).Length -ne 64502786) { throw 'Wrong baseline size' }
+          if ((Get-FileHash $old -Algorithm SHA256).Hash.ToLowerInvariant() -ne '3631fb8078f5e016149b97586b0431de2649e9368bd3f415c7535c1ab100fa05') { throw 'Wrong baseline digest' }
+          $p = Start-Process $old -ArgumentList '/S' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Baseline setup timeout' }
+          if ($p.ExitCode -ne 0) { throw "Baseline setup exit $($p.ExitCode)" }
+          $u = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview'
+          if ((Get-ItemProperty $u).DisplayVersion -ne '1.2.12') { throw 'Baseline version mismatch' }
+          $inst = (Get-ItemProperty 'HKCU:\Software\BilTubeAuroraPreview').InstallDir
+          foreach ($name in @('BilTubeAurora.exe','Uninstall.exe','libmpv-2.dll','vulkan\vulkan-1.dll')) {
+            if (-not (Test-Path (Join-Path $inst $name))) { throw "Baseline missing $name" }
+          }
+          $profileDir = Join-Path $env:APPDATA 'BilTube Ember Preview'
+          New-Item -Force -ItemType Directory $profileDir | Out-Null
+          Set-Content -NoNewline -Encoding ascii (Join-Path $profileDir 'usage-consent.txt') 'no'
+          Set-Content -NoNewline -Encoding ascii (Join-Path $profileDir 'upgrade-test.txt') 'BilTube preserved existing data'
+          $env:SMOKE_PROFILE = $profileDir
+          @'
+          import os, sqlite3, pathlib
+          p = pathlib.Path(os.environ['SMOKE_PROFILE']) / 'streamtube.db'
+          with sqlite3.connect(p) as db:
+              db.execute('CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+              db.execute("INSERT OR REPLACE INTO kv VALUES ('upgrade_test', 'preserved')")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to seed baseline DB' }
+          "BILTUBE_BASELINE=$inst" | Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+          "BILTUBE_PROFILE=$profileDir" | Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+          "BILTUBE_DB_HASH=$((Get-FileHash (Join-Path $profileDir 'streamtube.db') -Algorithm SHA256).Hash)" | Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+          'Verified 1.2.12 from GitHub digest and seeded data before upgrade.' | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Compile official source natively on Windows
+        shell: pwsh
+        run: |
+          cargo build --locked --release --target x86_64-pc-windows-msvc -j 3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package with original NSIS script and existing verified runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (-not (Test-Path $nsis)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
+          }
+          if (-not (Test-Path $nsis)) { $nsis = Join-Path $env:ProgramFiles 'NSIS\makensis.exe' }
+          if (-not (Test-Path $nsis)) { throw 'makensis.exe unavailable' }
+          $stage = Join-Path $env:RUNNER_TEMP 'stage-biltube'
+          New-Item -Force -ItemType Directory (Join-Path $stage 'vulkan') | Out-Null
+          Copy-Item 'target\x86_64-pc-windows-msvc\release\streamtube.exe' (Join-Path $stage 'BilTubeAurora.exe')
+          Copy-Item 'assets\streamtube.ico' (Join-Path $stage 'BilTubeAurora.ico')
+          Copy-Item (Join-Path $env:BILTUBE_BASELINE 'libmpv-2.dll') $stage
+          Copy-Item (Join-Path $env:BILTUBE_BASELINE 'vulkan\*') (Join-Path $stage 'vulkan')
+          Copy-Item 'DOC_TRUOC.txt' $stage
+          Copy-Item 'LICENSE' (Join-Path $stage 'LICENSE.txt')
+          Copy-Item 'installer\notices\THIRD_PARTY_NOTICE.txt','installer\notices\GPL-2.0.txt','installer\notices\GPL-3.0.txt' $stage
+          $i=[IO.File]::OpenRead((Resolve-Path 'installer\notices\RUST_DEPENDENCY_NOTICES.txt.gz'))
+          $g=[IO.Compression.GZipStream]::new($i,[IO.Compression.CompressionMode]::Decompress)
+          $o=[IO.File]::Create((Join-Path $stage 'RUST_DEPENDENCY_NOTICES.txt'))
+          try {$g.CopyTo($o)} finally {$o.Dispose();$g.Dispose();$i.Dispose()}
+          $out = Join-Path $pwd 'dist'
+          New-Item -Force -ItemType Directory $out | Out-Null
+          $setup = Join-Path $out 'BilTube_1.2.14_Setup.exe'
+          & $nsis /V2 "/DSTAGE_DIR=$stage" "/DOUTPUT_EXE=$setup" 'installer\biltube-aurora-preview.nsi'
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $setup)) { throw 'NSIS package failed' }
+          (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content (Join-Path $out 'SHA256.txt')
+          "BILTUBE_SETUP=$setup" | Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+          "BILTUBE_STAGE=$stage" | Out-File -Encoding utf8 -Append $env:GITHUB_ENV
+      - name: Upgrade 1.2.12, verify profile, activation dialog, and reinstall preservation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class BilTubeSmokeUI {
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+            public static extern IntPtr FindWindow(string cls, string title);
+            [DllImport("user32.dll")]
+            public static extern IntPtr GetDlgItem(IntPtr wnd, int id);
+            [DllImport("user32.dll")]
+            public static extern bool PostMessage(IntPtr wnd, uint msg, UIntPtr wp, IntPtr lp);
+            [DllImport("user32.dll")]
+            public static extern uint GetWindowThreadProcessId(IntPtr wnd, out uint pid);
+          }
+          '@
+          function Start-Setup($exe,$argsList) {
+            $p=Start-Process $exe -ArgumentList $argsList -PassThru
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "Setup timeout: $exe" }
+            if ($p.ExitCode -ne 0) { throw "Setup failed: $exe exit $($p.ExitCode)" }
+          }
+          $inst=$env:BILTUBE_BASELINE
+          $profileDir=$env:BILTUBE_PROFILE
+          Start-Setup $env:BILTUBE_SETUP @('/S','/BILTUBEUPDATE=1')
+          $u='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview'
+          if ((Get-ItemProperty $u).DisplayVersion -ne '1.2.14') { throw 'Registry version mismatch after upgrade' }
+          if ((Get-ItemProperty 'HKCU:\Software\BilTubeAuroraPreview').InstallDir -ne $inst) { throw 'Upgrade moved install folder' }
+          if ((Get-FileHash (Join-Path $profileDir 'streamtube.db') -Algorithm SHA256).Hash -ne $env:BILTUBE_DB_HASH) { throw 'DB changed before license gate' }
+          if ((Get-Content (Join-Path $profileDir 'usage-consent.txt') -Raw) -ne 'no') { throw 'Consent changed on silent upgrade' }
+          if ((Get-Content (Join-Path $profileDir 'upgrade-test.txt') -Raw) -ne 'BilTube preserved existing data') { throw 'Profile data lost' }
+          if ((Get-FileHash (Join-Path $inst 'BilTubeAurora.exe') -Algorithm SHA256).Hash -ne (Get-FileHash (Join-Path $env:BILTUBE_STAGE 'BilTubeAurora.exe') -Algorithm SHA256).Hash) { throw 'Installed EXE differs from build' }
+          $desktop=[Environment]::GetFolderPath('Desktop')
+          $shortcut=Join-Path $desktop 'BilTube.lnk'
+          if (-not (Test-Path $shortcut)) { throw 'Desktop shortcut missing' }
+          $wsh=New-Object -ComObject WScript.Shell
+          if ($wsh.CreateShortcut($shortcut).TargetPath -ne (Join-Path $inst 'BilTubeAurora.exe')) { throw 'Shortcut target mismatch' }
+          $wnd=[IntPtr]::Zero
+          for ($i=0;$i -lt 60;$i++) {
+            $wnd=[BilTubeSmokeUI]::FindWindow('BilTubeLicenseDialogV2',$null)
+            if ($wnd -ne [IntPtr]::Zero) {break}
+            Start-Sleep -Seconds 1
+          }
+          if ($wnd -eq [IntPtr]::Zero) { throw 'Native activation dialog did not appear after Auto Update handoff' }
+          foreach ($id in 101,102,103,104) {
+            if ([BilTubeSmokeUI]::GetDlgItem($wnd,$id) -eq [IntPtr]::Zero) { throw "Missing license dialog control $id" }
+          }
+          $licensePath=Join-Path $env:LOCALAPPDATA 'BilTube License\entitlement-v2.dat'
+          $licenseReg='HKCU:\Software\BilTubeLicensed\Entitlement'
+          if (-not (Test-Path $licensePath)) { throw 'Trial file missing after real app launch' }
+          if (-not (Get-ItemProperty $licenseReg -Name StateV2 -ErrorAction Stop)) { throw 'Trial registry missing' }
+          # Close the actual startup gate without enabling playback on a virtual GPU.
+          [void][BilTubeSmokeUI]::PostMessage($wnd,0x0010,[UIntPtr]::Zero,[IntPtr]::Zero)
+          $limit=[DateTime]::UtcNow.AddSeconds(30)
+          while ((Get-Process BilTubeAurora -ErrorAction SilentlyContinue) -and [DateTime]::UtcNow -lt $limit) { Start-Sleep -Seconds 1 }
+          if (Get-Process BilTubeAurora -ErrorAction SilentlyContinue) { throw 'App did not exit after closing license gate' }
+          # Ordinary uninstall/reinstall should preserve the entitlement and profile.
+          $trialHash=(Get-FileHash $licensePath -Algorithm SHA256).Hash
+          Start-Setup (Join-Path $inst 'Uninstall.exe') @('/S')
+          if (-not (Test-Path $licensePath) -or (Get-FileHash $licensePath -Algorithm SHA256).Hash -ne $trialHash) { throw 'Uninstall removed/changed entitlement' }
+          if (-not (Get-ItemProperty $licenseReg -Name StateV2 -ErrorAction Stop)) { throw 'Uninstall removed entitlement registry' }
+          Start-Setup $env:BILTUBE_SETUP @('/S')
+          if ((Get-ItemProperty $u).DisplayVersion -ne '1.2.14') { throw 'Reinstall version mismatch' }
+          if ((Get-FileHash $licensePath -Algorithm SHA256).Hash -ne $trialHash) { throw 'Reinstall changed entitlement' }
+          if ((Get-FileHash (Join-Path $profileDir 'streamtube.db') -Algorithm SHA256).Hash -ne $env:BILTUBE_DB_HASH) { throw 'Reinstall changed DB' }
+          'PASS: verified old release, native Windows x64 build, NSIS upgrade, existing data/consent/shortcut, real license startup UI, ordinary uninstall/reinstall retention.' | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Store test-built installer only after checks succeed
+        uses: actions/upload-artifact@v4
+        with:
+          name: BilTube_1.2.14_Windows_verified
+          path: |
+            dist/BilTube_1.2.14_Setup.exe
+            dist/SHA256.txt
+          retention-days: 7
+          if-no-files-found: error
