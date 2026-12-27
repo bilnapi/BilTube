@@ -653,7 +653,7 @@ impl SettingsPage {
                     div()
                         .text_sm()
                         .text_color(p.text)
-                        .child(t("These are built into Stream Tube, so they work without YouTube Premium and without signing in.")),
+                        .child(t("These are built into BilTube, so they work without YouTube Premium and without signing in.")),
                 )
         });
         card(cx)
@@ -661,7 +661,7 @@ impl SettingsPage {
             .child(row("Background play", "Keep playing when the window is minimized (off: pause, resume on restore)", switch("bgp", s.background_play, |s, v| s.background_play = v, cx), cx))
             .child(row(
                 "Independent tab playback",
-                "Play up to three tabs at once. Restart Stream Tube to apply.",
+                "Play up to three tabs at once. Restart BilTube to apply.",
                 switch("independent-tab-playback", s.independent_tab_playback, |s, v| s.independent_tab_playback = v, cx),
                 cx,
             ))
@@ -870,7 +870,7 @@ impl SettingsPage {
             ))
             .when(cfg!(windows), |card| card.child(row(
                 "Minimize to tray",
-                "Keep Stream Tube open in the Windows notification area when you minimize or close it",
+                "Keep BilTube open in the Windows notification area when you minimize or close it",
                 switch("minimize-to-tray", s.minimize_to_tray, |s, v| s.minimize_to_tray = v, cx),
                 cx,
             )))
@@ -1348,7 +1348,7 @@ impl SettingsPage {
                 "yt-dlp",
                 &match &self.ytdlp_version {
                     Some(v) => tf!("Installed ({0}). Downloads in every quality, with SponsorBlock chapters", v),
-                    None => "Needed for downloads above 360p. Stream Tube can fetch it for you".into(),
+                    None => "Needed for downloads above 360p. BilTube can fetch it for you".into(),
                 },
                 if let Some(f) = crate::downloads::ytdlp_fetch() {
                     fetch_progress("ytdlp-prog", f, cx)
@@ -1365,7 +1365,7 @@ impl SettingsPage {
                 "FFmpeg",
                 match self.ffmpeg_found {
                     Some(true) => "Installed. Joins the video and audio of downloads above 360p",
-                    Some(false) => "Needed to join video and audio above 360p. Stream Tube can fetch it for you",
+                    Some(false) => "Needed to join video and audio above 360p. BilTube can fetch it for you",
                     None => "",
                 },
                 if let Some(f) = crate::downloads::ffmpeg_fetch() {
@@ -1395,7 +1395,7 @@ impl SettingsPage {
                 card(cx)
                     .child(row(
                         "Import",
-                        "Takeout, NewPipe, FreeTube, OPML or Stream Tube backup",
+                        "Takeout, NewPipe, FreeTube, OPML or BilTube backup",
                         pill("imp", Some("upload"), "Choose file…", cx).on_click(|_, _, cx| {
                             let rx = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: true, prompt: Some("Import".into()) });
                             cx.spawn(async move |cx| {

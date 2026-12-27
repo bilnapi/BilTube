@@ -1,4 +1,4 @@
-//! The release channel for the installed BilTube Aurora Windows edition.
+//! The release channel for the installed BilTube Windows edition.
 //! A matching numeric version, exact project/name/URL and digest are mandatory.
 use serde_json::Value;
 pub const REPO: &str = "bilnapi/BilTube";
@@ -7,8 +7,15 @@ pub const API: &str = "https://api.github.com/repos/bilnapi/BilTube/releases?per
 const MAX_INSTALLER_BYTES: u64 = 512 * 1024 * 1024;
 #[derive(Clone, Debug)]
 pub struct Release {
-    pub tag: String, pub name: String, pub notes: String, pub page: String,
+    pub tag: String, pub notes: String, pub page: String,
     pub prerelease: bool, pub asset: Option<Asset>,
+}
+impl Release {
+    // A release title is optional and editable on GitHub. The verified tag is
+    // the only reliable version source, and the app name is always BilTube.
+    pub fn display_title(&self) -> String {
+        format!("BilTube {}", self.tag.strip_prefix('v').unwrap_or(&self.tag))
+    }
 }
 #[derive(Clone, Debug)]
 pub struct Asset {
@@ -33,19 +40,26 @@ pub fn select_release(data: &Value, current: &str) -> Option<Release> {
         let tag=r.get("tag_name")?.as_str()?;
         let ver=version(tag)?;
         if ver<=current {return None;}
-        // Only the exact canonical name/version used by BilTube's NSIS installer.
+        // Accept only canonical tags and exact names/URLs. Prefer the new
+        // BilTube filename, with the old filename as a migration fallback.
         if tag != format!("v{}.{}.{}",ver[0],ver[1],ver[2]) {return None;}
-        let name=format!("BilTube_Aurora_{}.{}.{}_Setup.exe",ver[0],ver[1],ver[2]);
-        let url=format!("https://github.com/{REPO}/releases/download/{tag}/{name}");
-        let asset=r.get("assets")?.as_array()?.iter().find_map(|a|{
-            if a.get("name")?.as_str()?!=name || a.get("browser_download_url")?.as_str()?!=url || a.get("state")?.as_str()?!="uploaded" {return None;}
-            let size=a.get("size")?.as_u64()?;
-            if size==0 || size>MAX_INSTALLER_BYTES {return None;}
-            let digest=a.get("digest")?.as_str()?.strip_prefix("sha256:")?;
-            if digest.len()!=64 || !digest.bytes().all(|b|b.is_ascii_hexdigit()){return None;}
-            Some(Asset{name:name.clone(),url:url.clone(),size,sha256:Some(digest.to_ascii_lowercase())})
+        let names=[
+            format!("BilTube_{}.{}.{}_Setup.exe",ver[0],ver[1],ver[2]),
+            format!("BilTube_Aurora_{}.{}.{}_Setup.exe",ver[0],ver[1],ver[2]),
+        ];
+        let assets=r.get("assets")?.as_array()?;
+        let asset=names.iter().find_map(|name|{
+            let url=format!("https://github.com/{REPO}/releases/download/{tag}/{name}");
+            assets.iter().find_map(|a|{
+                if a.get("name")?.as_str()?!=name || a.get("browser_download_url")?.as_str()?!=url || a.get("state")?.as_str()?!="uploaded" {return None;}
+                let size=a.get("size")?.as_u64()?;
+                if size==0 || size>MAX_INSTALLER_BYTES {return None;}
+                let digest=a.get("digest")?.as_str()?.strip_prefix("sha256:")?;
+                if digest.len()!=64 || !digest.bytes().all(|b|b.is_ascii_hexdigit()){return None;}
+                Some(Asset{name:name.clone(),url:url.clone(),size,sha256:Some(digest.to_ascii_lowercase())})
+            })
         })?;
-        Some((ver,Release{tag:tag.to_string(),name:r.get("name").and_then(Value::as_str).unwrap_or(tag).to_string(),notes:r.get("body").and_then(Value::as_str).unwrap_or_default().to_string(),page:format!("{RELEASES_PAGE}/tag/{tag}"),prerelease:false,asset:Some(asset)}))
+        Some((ver,Release{tag:tag.to_string(),notes:r.get("body").and_then(Value::as_str).unwrap_or_default().to_string(),page:format!("{RELEASES_PAGE}/tag/{tag}"),prerelease:false,asset:Some(asset)}))
     }).max_by_key(|(v,_)|*v).map(|(_,r)|r)
 }
 #[cfg(test)]
@@ -67,4 +81,36 @@ mod tests {
             let mut r=release("v1.2.6");r["assets"][0][field]=val;assert!(select_release(&json!([r]),"1.2.5").is_none(),"{field}");
         }
     }
+    #[test] fn prefer_clean_filename_and_ignore_release_title(){
+        let mut r=release("v1.2.8");
+        r["name"]=json!("");
+        let old=r["assets"][0].clone();
+        let name="BilTube_1.2.8_Setup.exe";
+        let mut clean=old.clone();
+        clean["name"]=json!(name);
+        clean["browser_download_url"]=json!(format!("https://github.com/{REPO}/releases/download/v1.2.8/{name}"));
+        r["assets"]=json!([old.clone(),clean.clone()]);
+        let selected=select_release(&json!([r.clone()]),"1.2.7").unwrap();
+        assert_eq!(selected.display_title(),"BilTube 1.2.8");
+        assert_eq!(selected.asset.unwrap().name,name);
+        r["name"]=json!("Stream Tube 99.0.0");
+        r["assets"]=json!([clean.clone()]);
+        let selected=select_release(&json!([r.clone()]),"1.2.7").unwrap();
+        assert_eq!(selected.display_title(),"BilTube 1.2.8");
+        assert_eq!(selected.asset.unwrap().name,name);
+        clean["digest"]=json!(null);
+        r["assets"]=json!([clean.clone(),old.clone()]);
+        assert_eq!(select_release(&json!([r.clone()]),"1.2.7").unwrap().asset.unwrap().name,old["name"].as_str().unwrap());
+        r["assets"]=json!([clean]);
+        assert!(select_release(&json!([r]),"1.2.7").is_none());
+    }
+    #[test] fn clean_filename_only_for_future_versions(){
+        let mut r=release("v1.2.9");
+        r["assets"][0]["name"]=json!("BilTube_1.2.9_Setup.exe");
+        r["assets"][0]["browser_download_url"]=json!(format!("https://github.com/{REPO}/releases/download/v1.2.9/BilTube_1.2.9_Setup.exe"));
+        assert_eq!(select_release(&json!([r.clone()]),"1.2.8").unwrap().display_title(),"BilTube 1.2.9");
+        r["tag_name"]=json!("v.1.2.9");
+        assert!(select_release(&json!([r]),"1.2.8").is_none());
+    }
+
 }
