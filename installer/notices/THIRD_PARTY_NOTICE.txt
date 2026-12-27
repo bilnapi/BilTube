@@ -1,0 +1,23 @@
+BilTube Aurora Preview 1.2.5 — third-party notices
+BilTube custom branding and modifications: Tuan Bil, 2026.
+Original Stream Tube (MIT): Avaneesh Inamdar. See LICENSE.txt.
+Upstream: https://github.com/StreamTubeProject/Stream-Tube-Desktop
+
+Media playback uses libmpv and its third-party components.
+mpv source and licensing information: https://github.com/mpv-player/mpv
+Windows build scripts and corresponding upstream sources:
+https://github.com/shinchiro/mpv-winbuild-cmake
+The embedded mpv version string is v0.42.0-38-gbcde6b93c, matching the upstream pinned build:
+https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261111
+https://github.com/mpv-player/mpv/tree/bcde6b93c
+The bundled DLL is retained from the existing BilTube build; the full archive
+checksum and all corresponding third-party sources have not been independently verified.
+GPL license texts are included as references, not as a substitute for
+component-specific notices and corresponding source for redistribution.
+For public redistribution, confirm the exact bundled DLL source and applicable
+third-party notices, and make corresponding sources available as required.
+
+Vulkan loader: KhronosGroup, Apache-2.0. See vulkan/LICENSE.txt.
+https://github.com/KhronosGroup/Vulkan-Loader
+
+Not affiliated with YouTube or Google.

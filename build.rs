@@ -1,0 +1,33 @@
+fn main() {
+    #[cfg(not(windows))]
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        println!("cargo:rerun-if-changed=assets/streamtube.rc");
+        println!("cargo:rerun-if-changed=assets/streamtube.ico");
+        println!("cargo:rerun-if-changed=assets/accent");
+        let dir = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+        let target = std::env::var("TARGET").unwrap();
+        if target.ends_with("-gnu") {
+            let obj = dir.join("biltube-resource.o");
+            let status = std::process::Command::new("x86_64-w64-mingw32-windres")
+                .current_dir("assets").arg("-i").arg("streamtube.rc")
+                .arg("-o").arg(&obj).arg("-O").arg("coff").status().expect("windres must be installed");
+            assert!(status.success(), "Windows application icon compilation failed");
+            println!("cargo:rustc-link-arg-bin=streamtube={}", obj.display());
+            return;
+        }
+        let res = dir.join("biltube.res");
+        let status = std::process::Command::new("llvm-rc")
+            .current_dir("assets")
+            .arg("/fo").arg(&res).arg("streamtube.rc").status().expect("llvm-rc must be installed");
+        assert!(status.success(), "Windows application icon compilation failed");
+        println!("cargo:rustc-link-arg-bin=streamtube={}", res.display());
+    }
+    // application icon (resource id 1 is what the window and taskbar use)
+    #[cfg(windows)]
+    {
+        println!("cargo:rerun-if-changed=assets/streamtube.rc");
+        println!("cargo:rerun-if-changed=assets/streamtube.ico");
+        println!("cargo:rerun-if-changed=assets/accent");
+        let _ = embed_resource::compile("assets/streamtube.rc", embed_resource::NONE);
+    }
+}
