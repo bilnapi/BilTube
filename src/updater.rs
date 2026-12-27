@@ -1,4 +1,4 @@
-//! In-app updates from the project's GitHub releases (pre-releases included).
+//! In-app updates from official, stable BilTube GitHub releases.
 use crate::api::http;
 use crate::i18n::tf;
 use crate::store;

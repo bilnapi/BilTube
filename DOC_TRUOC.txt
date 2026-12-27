@@ -1,5 +1,5 @@
-BilTube Aurora Preview 1.2.5 | Windows 10/11 x64
-Bản BilTube Aurora tích hợp các tính năng hiện tại và Auto Update. Cần cài 1.2.5 một lần nếu đang dùng bản cũ; hồ sơ Aurora vẫn tách biệt với BilTube 1.7 cũ.
+BilTube Aurora Preview 1.2.6 | Windows 10/11 x64
+Bản 1.2.6 dùng để kiểm thử nâng cấp tự động từ 1.2.5; không thêm tính năng khác. Giữ nguyên dữ liệu và lựa chọn thống kê. Cần cài 1.2.5 một lần nếu đang dùng bản cũ; hồ sơ Aurora vẫn tách biệt với BilTube 1.7 cũ.
 - Nút ♥ Ủng hộ trên thanh công cụ, bên cạnh bảng màu, và trong menu trái; QR cũ và nút sao chép STK.
 - Shortcut Desktop chỉ tên BilTube. Nếu đã có shortcut BilTube, cài đặt sẽ trỏ shortcut đó sang bản Aurora.
 - Thanh điều hướng trái mở rộng / thu gọn ở cửa sổ rộng. Cửa sổ hẹp dùng menu trượt và dock bên dưới.
