@@ -1,4 +1,4 @@
-# BilTube 1.2.8
+# BilTube 1.2.9
 
 An original dark/light accent-driven desktop UI, based on the user's Ember preview (Stream Tube, MIT).
 - Coordinated theme palettes, 8 manual colors and opt-in automatic RGB.
@@ -12,3 +12,5 @@ An original dark/light accent-driven desktop UI, based on the user's Ember previ
 
 - 1.2.7: simplified About and settings navigation; toolbar update check next to the palette.
 - 1.2.8: update dialog always uses BilTube plus verified version tag; rebrand visible strings and support the clean release filename, retaining legacy filename compatibility.
+
+- 1.2.9: version-only validation release to confirm the BilTube update dialog and clean filename from 1.2.8. No feature changes.

@@ -1,10 +1,10 @@
 ﻿; LEGACY alternative installer, NOT compatible with the BilTube Aurora auto-update channel. Use BUILD_BILTUBE.cmd / NSIS for official releases.
 ; Stream Tube installer (Inno Setup 6)
-; Build:  ISCC.exe /DAppVersion=1.2.8 installer\streamtube.iss
+; Build:  ISCC.exe /DAppVersion=1.2.9 installer\streamtube.iss
 ; Needs a release build in target\release and libmpv-2.dll in third_party\mpv.
 
 #ifndef AppVersion
-  #define AppVersion "1.2.8"
+  #define AppVersion "1.2.9"
 #endif
 #define AppName "BilTube Aurora Preview"
 #define AppExe "streamtube.exe"
