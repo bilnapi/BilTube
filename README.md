@@ -99,7 +99,7 @@ Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil đ�
       <h3>MB Bank · Ngân hàng Quân đội</h3>
       <p><strong>Chủ tài khoản:</strong> PHAN THANH TUAN</p>
       <p><strong>Số tài khoản:</strong> <code>0939908865</code></p>
-      <p><strong>Nội dung gợi ý:</strong> Ung ho BilTube</p>
+      <p><strong>Nội dung chuyển khoản:</strong> <code>DKVIP + mã máy</code></p>
       <p>❤️ <strong>Cảm ơn bạn đã đồng hành cùng BilTube!</strong></p>
       <sub>Vui lòng kiểm tra tên người nhận trước khi chuyển khoản.</sub>
     </td>
