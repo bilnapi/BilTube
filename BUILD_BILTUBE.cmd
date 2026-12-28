@@ -53,7 +53,7 @@ if not exist "installer\notices\RUST_DEPENDENCY_NOTICES.txt" (
 for %%F in (THIRD_PARTY_NOTICE.txt RUST_DEPENDENCY_NOTICES.txt GPL-2.0.txt GPL-3.0.txt) do (
  copy /y "installer\notices\%%F" "%STAGE%\%%F" >nul || goto :error
 )
-"%NSIS%" /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BilTube_1.2.17_Setup.exe" "installer\biltube-aurora-preview.nsi" || goto :error
+"%NSIS%" /INPUTCHARSET UTF8 /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BilTube_1.2.17_Setup.exe" "installer\biltube-aurora-preview.nsi" || goto :error
 if not exist "dist\BilTube_1.2.17_Setup.exe" goto :error
 echo.
 echo SUCCESS: dist\BilTube_1.2.17_Setup.exe
