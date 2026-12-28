@@ -71,7 +71,7 @@
 ## Bản quyền VIP
 
 - **Dùng thử miễn phí:** 3 ngày.
-- **VIP:** Sử dụng vĩnh viễn.
+- **VIP vĩnh viễn:** 200.000đ.
 - Liên hệ Tuấn Bil để kích hoạt VIP.
 
 ## Cập nhật
