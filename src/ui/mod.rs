@@ -535,6 +535,24 @@ pub fn logo(size: Pixels) -> Img {
     img(SharedString::from(format!("brand/logo-{accent:06x}.svg"))).size(size).flex_none()
 }
 
+/// Verified lifetime VIP or trial countdown; no purchase/expiry state is inferred
+/// from UI settings, and there is no registry I/O while rendering.
+#[cfg(windows)]
+pub fn license_badge(cx: &App) -> Div {
+    use crate::license_core::Status;
+    let status = cx.try_global::<crate::license::UiStatus>()
+        .map(|s| s.0).unwrap_or(Status::Expired);
+    let p = pal(cx);
+    let vip = status == Status::Active;
+    div().flex_none().flex().items_center().justify_center()
+        .h(px(22.)).px(px(6.)).rounded_md().border_1()
+        .border_color(if vip { rgb(0xE5AF39).into() } else { p.border })
+        .bg(if vip { rgb(0x382707).into() } else { p.surface2 })
+        .text_color(if vip { rgb(0xFFD75D).into() } else { p.text })
+        .text_size(px(12.)).font_weight(FontWeight::SEMIBOLD)
+        .child(status.badge_text())
+}
+
 /// BilTube wordmark next to the logo.
 pub fn wordmark(cx: &App) -> Div {
     let p = pal(cx);

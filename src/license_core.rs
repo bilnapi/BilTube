@@ -29,10 +29,48 @@ impl State{
     }
 }
 #[derive(Copy,Clone,Debug,PartialEq,Eq)]pub enum Status{Active,Trial(u64),Expired}
-impl Status{pub fn allowed(self)->bool{self!=Self::Expired}pub fn label(self)->String{match self{Self::Active=>"Đã kích hoạt vĩnh viễn".into(),Self::Trial(n)=>format!("Dùng thử còn {} ngày {} giờ {} phút",n/86400,n%86400/3600,n%3600/60),Self::Expired=>"Đã hết 3 ngày dùng thử".into()}}}
+impl Status {
+    pub fn allowed(self) -> bool { self != Self::Expired }
+    /// Project a freshly verified trial by monotonic elapsed seconds; never
+    /// round a positive remaining time down to zero.
+    pub fn after_elapsed(self, seconds: u64) -> Self {
+        match self {
+            Self::Trial(n) => match n.checked_sub(seconds) {
+                Some(left) if left > 0 => Self::Trial(left),
+                _ => Self::Expired,
+            },
+            other => other,
+        }
+    }
+    pub fn badge_text(self) -> String {
+        match self {
+            Self::Active => "VIP".into(),
+            Self::Trial(n) => format!("{:02}:{:02}:{:02}", n / 3600, n % 3600 / 60, n % 60),
+            Self::Expired => "00:00:00".into(),
+        }
+    }
+    pub fn label(self) -> String {
+        match self {
+            Self::Active => "Đã kích hoạt vĩnh viễn".into(),
+            Self::Trial(_) => format!("Dùng thử còn {} (giờ:phút:giây)", self.badge_text()),
+            Self::Expired => "00:00:00 — Đã hết 72 giờ dùng thử".into(),
+        }
+    }
+}
 #[cfg(test)] mod tests{
  use super::*;
  #[test]fn trial_expiry_and_rollback(){let mut s=State::fresh("BT-test",1000);assert_eq!(s.status(1000),Status::Trial(TRIAL_SECONDS)); assert!(s.status(1000+TRIAL_SECONDS-1).allowed());assert_eq!(s.status(1000+TRIAL_SECONDS),Status::Expired);s.seen=3000;assert_eq!(s.status(2999),Status::Expired);}
+ #[test]fn countdown_and_vip_badge(){
+     let trial=Status::Trial(TRIAL_SECONDS);
+     assert_eq!(trial.badge_text(),"72:00:00");
+     assert_eq!(trial.after_elapsed(1).badge_text(),"71:59:59");
+     assert_eq!(trial.after_elapsed(TRIAL_SECONDS-1).badge_text(),"00:00:01");
+     assert!(trial.after_elapsed(TRIAL_SECONDS-1).allowed());
+     assert_eq!(trial.after_elapsed(TRIAL_SECONDS),Status::Expired);
+     assert_eq!(trial.after_elapsed(TRIAL_SECONDS+1).badge_text(),"00:00:00");
+     assert!(!trial.after_elapsed(TRIAL_SECONDS).allowed());
+     assert_eq!(Status::Active.after_elapsed(u64::MAX).badge_text(),"VIP");
+ }
  #[test]fn merge(){let a=State::fresh("BT-test",100);let mut b=State::fresh("BT-test",200);b.seen=500;let c=a.merge(b);assert_eq!((c.start,c.seen),(100,500));}
  #[test]fn rejects_malformed(){assert!(!verify("BT-test","BT1.test"));assert!(!verify("BT-test",""));}
  #[test]fn stable_code(){let a=machine_code("AbC");assert_eq!(a,machine_code(" abc "));assert_eq!(a.len(),30);assert_ne!(a,machine_code("AbD"));}

@@ -3760,8 +3760,12 @@ impl AppView {
                             .cursor_pointer()
                             .on_click(Self::open_route_click(Route::Home, cx))
                             .on_aux_click(Self::middle_click_new_tab(Route::Home, cx))
-                            .child(crate::ui::logo(px(32.)))
-                            .child(crate::ui::wordmark(cx)),
+                            .when(width >= rem * 49., |d| d.child(crate::ui::logo(px(32.))))
+                            .child(crate::ui::wordmark(cx))
+                            .when(cfg!(windows), |d| {
+                                #[cfg(windows)] { d.child(crate::ui::license_badge(cx)) }
+                                #[cfg(not(windows))] { d }
+                            }),
                     )
                     .child(icon_button("menu", "menu", cx).on_click(cx.listener(|this, _, window, cx| {
                         if this.menu_is_drawer(window) {
@@ -3802,7 +3806,7 @@ impl AppView {
                     .items_center()
                     // YouTube-width search box that gives way on narrow windows
                     .flex_shrink(1.)
-                    .min_w(px(160.))
+                    .min_w(px(if width < rem * 56. { 100. } else { 160. }))
                     .w(px(490.))
                     .child(
                         div()

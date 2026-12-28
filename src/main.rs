@@ -130,6 +130,13 @@ fn main() {
     }
     #[cfg(windows)]
     if !license::gate() { return; }
+    // The gate can remain open during the trial; verify again before opening UI.
+    #[cfg(windows)]
+    let initial_license = license::status();
+    #[cfg(windows)]
+    if !initial_license.allowed() { license::manage_only(); return; }
+    #[cfg(windows)]
+    let license_sampled_at = std::time::Instant::now();
     store::init();
     telemetry::start();
     api::web::sweep_cookie_files();
@@ -141,7 +148,7 @@ fn main() {
     gpui_kit::application()
         .with_assets(assets::Assets)
         .with_http_client(ui::UreqHttp::new())
-        .run(|cx: &mut App| {
+        .run(move |cx: &mut App| {
             perf::mark("gpui running");
             gpui_kit::init(cx);
             i18n::apply_component_locale();
@@ -149,6 +156,8 @@ fn main() {
             player::preview::init(cx);
             perf::mark("preview init");
             cx.set_global(ui::Pal::new(true, store::settings_snapshot().accent));
+            #[cfg(windows)]
+            cx.set_global(license::UiStatus(initial_license.after_elapsed(license_sampled_at.elapsed().as_secs())));
             ui::apply_theme(None, cx);
             player::controller::init(cx);
             perf::mark("player init");
@@ -191,17 +200,40 @@ fn main() {
             perf::mark("window open");
             #[cfg(windows)]
             cx.spawn(async move |cx| {
+                use std::time::{Duration, Instant};
+                let mut verified = initial_license;
+                let mut sampled = license_sampled_at;
+                let mut displayed = initial_license;
                 loop {
-                    cx.background_executor().timer(std::time::Duration::from_secs(15)).await;
-                    let status = crate::ui::blocking(crate::license::status).await;
-                    if !status.allowed() {
-                        let _ = cx.update(|cx| {
-                            for player in player::controller::tab_players(cx) { player.update(cx, |p,cx| {p.save_progress(true); p.stop(cx);}); }
-                            crate::license::open_manager();
-                            cx.quit();
-                        });
-                        break;
+                    // Trial seconds are displayed from a monotonic snapshot. Check
+                    // protected storage every 5s (also detects activation in the
+                    // separate native window), and exactly when the trial ends.
+                    let interval = if matches!(verified, crate::license_core::Status::Active) {
+                        5
+                    } else { 1 };
+                    cx.background_executor().timer(Duration::from_secs(interval)).await;
+                    let elapsed = sampled.elapsed().as_secs();
+                    let projected = verified.after_elapsed(elapsed);
+                    if elapsed >= 5 || !projected.allowed() {
+                        verified = crate::ui::blocking(crate::license::status).await;
+                        sampled = Instant::now();
                     }
+                    let next = verified.after_elapsed(sampled.elapsed().as_secs());
+                    if next != displayed || !next.allowed() {
+                        displayed = next;
+                        let _ = cx.update(|cx| {
+                            cx.global_mut::<license::UiStatus>().0 = next;
+                            if !next.allowed() {
+                                for player in player::controller::tab_players(cx) { player.update(cx, |p,cx| {p.save_progress(true); p.stop(cx);}); }
+                                crate::flush_watch_history(cx);
+                                crate::license::open_manager();
+                                cx.quit();
+                            } else {
+                                cx.refresh_windows();
+                            }
+                        });
+                    }
+                    if !next.allowed() { break; }
                 }
             }).detach();
             ui::app_icon::apply(cx);
