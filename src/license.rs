@@ -3,6 +3,7 @@ use crate::license_core::{self,State,Status};
 use std::{path::PathBuf,ptr,time::{SystemTime,UNIX_EPOCH,Instant},sync::{Mutex,OnceLock}};
 use std::ffi::c_void;
 mod dialog;
+mod payment;
 type Handle=*mut c_void;
 const HKCU:Handle=0x80000001u32 as i32 as isize as Handle;
 const HKLM:Handle=0x80000002u32 as i32 as isize as Handle;

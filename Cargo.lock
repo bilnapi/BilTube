@@ -4892,6 +4892,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "qrcode"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
+
+[[package]]
 name = "quick-error"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6122,7 +6128,7 @@ checksum = "d08889ec5408683408db66ad89e0e1f93dff55c73a4ccc71c427d5b277ee47e6"
 
 [[package]]
 name = "streamtube"
-version = "1.2.17"
+version = "1.2.18"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6137,6 +6143,7 @@ dependencies = [
  "objc2 0.6.5",
  "open",
  "parking_lot",
+ "qrcode",
  "rand 0.9.5",
  "raw-window-handle",
  "ring",

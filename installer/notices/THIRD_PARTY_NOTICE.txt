@@ -1,4 +1,4 @@
-BilTube 1.2.14 — third-party notices
+BilTube 1.2.18 — third-party notices
 BilTube custom branding and modifications: Tuan Bil, 2026.
 Original Stream Tube (MIT): Avaneesh Inamdar. See LICENSE.txt.
 Upstream: https://github.com/StreamTubeProject/Stream-Tube-Desktop
@@ -21,3 +21,5 @@ Vulkan loader: KhronosGroup, Apache-2.0. See vulkan/LICENSE.txt.
 https://github.com/KhronosGroup/Vulkan-Loader
 
 Not affiliated with YouTube or Google.
+
+QR generation: qrcode 0.14.1 (MIT OR Apache-2.0), https://github.com/kennytm/qrcode-rust. The upstream license texts are appended by BUILD_BILTUBE.cmd.

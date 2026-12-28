@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.16/BilTube_1.2.16_Setup.exe"><img alt="Tải trực tiếp BilTube 1.2.16 cho Windows" src="https://img.shields.io/badge/T%E1%BA%A2I%20BILTUBE%201.2.16-8b50ef?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.17/BilTube_1.2.17_Setup.exe"><img alt="Tải trực tiếp BilTube 1.2.17 cho Windows" src="https://img.shields.io/badge/T%E1%BA%A2I%20BILTUBE%201.2.17-8b50ef?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
   <a href="#ủng-hộ-biltube"><img alt="Ủng hộ BilTube" src="https://img.shields.io/badge/%E1%BB%A6NG%20H%E1%BB%98-F0307E?style=for-the-badge"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.16/BilTube_1.2.16_Setup.exe">⬇️ Tải BilTube 1.2.16 (.exe)</a></strong> · Windows 10/11 64-bit
+  <strong><a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.17/BilTube_1.2.17_Setup.exe">⬇️ Tải BilTube 1.2.17 (.exe)</a></strong> · Windows 10/11 64-bit
 </p>
 
 <p align="center">
@@ -58,9 +58,9 @@
 
 ## Cài đặt
 
-**Phiên bản phát hành mới nhất: 1.2.16** · 28/12/2026
+**Phiên bản phát hành mới nhất: 1.2.17** · 28/12/2026
 
-[Tải trực tiếp BilTube 1.2.16 cho Windows (.exe)](https://github.com/bilnapi/BilTube/releases/download/v1.2.16/BilTube_1.2.16_Setup.exe) · [Xem phiên bản mới nhất](https://github.com/bilnapi/BilTube/releases/latest)
+[Tải trực tiếp BilTube 1.2.17 cho Windows (.exe)](https://github.com/bilnapi/BilTube/releases/download/v1.2.17/BilTube_1.2.17_Setup.exe) · [Xem phiên bản mới nhất](https://github.com/bilnapi/BilTube/releases/latest)
 
 **Yêu cầu:** Windows 10 hoặc Windows 11, 64-bit (x64).
 
@@ -72,6 +72,7 @@
 
 - **Dùng thử miễn phí:** 3 ngày.
 - **VIP vĩnh viễn:** 200.000đ.
+- Dùng thử và VIP cần Internet để xác thực định kỳ.
 - Liên hệ Tuấn Bil để kích hoạt VIP.
 
 ## Cập nhật
@@ -113,11 +114,11 @@ Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil đ�
 <details>
 <summary><strong>Biên dịch từ mã nguồn</strong></summary>
 
-Phiên bản khai báo trong mã nguồn nhánh `main`: **1.2.14**. Bản cài Windows phát hành mới nhất là **1.2.16**; bộ cài biên dịch theo mã nguồn hiện tại không mặc nhiên tương đương bản phát hành mới nhất.
+Nhánh thử nghiệm hiện tại: **1.2.18**. Bản phát hành đang dùng là **1.2.17**. Xem [hướng dẫn VietQR](license-server/VIETQR.md) trước khi build bản thử.
 
 1. Cài Visual Studio 2022 Build Tools (C++ và Windows SDK), Rust stable x64 MSVC và NSIS 3.x.
 2. Bổ sung runtime DLL theo [hướng dẫn runtime](third_party/RUNTIME.md). Hai tệp DLL không được lưu trong Git.
-3. Chạy `BUILD_BILTUBE.cmd`. Bộ cài nằm tại `dist/BilTube_1.2.14_Setup.exe`.
+3. Chạy `BUILD_BILTUBE.cmd`. Bộ cài nằm tại `dist/BilTube_1.2.18_Setup.exe`.
 4. Kiểm thử trên Windows trước khi phát hành.
 
 Xem [DOC_TRUOC.txt](DOC_TRUOC.txt) để đọc hướng dẫn đầy đủ.
@@ -130,7 +131,7 @@ Xem [DOC_TRUOC.txt](DOC_TRUOC.txt) để đọc hướng dẫn đầy đủ.
 - Sau khi kiểm thử, tạo Release chính thức theo định dạng `vX.Y.Z` và đính kèm `BilTube_X.Y.Z_Setup.exe` đúng với phiên bản.
 - Giữ Release **v1.2.14** cùng hai tệp có cùng SHA-256: `BilTube_1.2.14_Setup.exe` và `BilTube_Aurora_1.2.14_Setup.exe` để hỗ trợ máy v1.2.5–v1.2.7 nâng cấp qua bản cầu nối.
 - Từ v1.2.15 trở đi sử dụng tên bộ cài mới. Auto Update bỏ qua pre-release, draft, tệp không đúng tên và tệp không có SHA-256 hợp lệ do GitHub cung cấp.
-- Giữ các bản v1.2.14, v1.2.15 và v1.2.16 phục vụ kế hoạch dọn các Release/tag cũ.
+- Giữ các bản v1.2.14, v1.2.15 và v1.2.16 để hỗ trợ nâng cấp và dự phòng.
 - Người dùng không cập nhật tự động được cần cài thủ công bản hiện hành.
 - Không đưa token đăng nhập, dữ liệu người dùng, thư mục target/dist, runtime lớn hoặc khóa bí mật/công cụ tạo key vào lịch sử Git. Chỉ khóa công khai xác minh Ed25519 nằm trong mã nguồn.
 
