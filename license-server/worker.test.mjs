@@ -61,3 +61,10 @@ test('unapproved executable hash cannot obtain a lease',async()=>{
  const res=await worker.fetch(new Request('https://example.test/v1/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({machine:code,nonce,app_sha256:'b'.repeat(64)})}),env);
  assert.equal(res.status,403);assert.equal((await res.json()).lease,undefined);
 });
+
+test('an existing server record cannot be shortened by a later request',async()=>{
+  const {env,payload}=await fixture();
+  const a=await payload(await checkLicense({machine:code,nonce,app_sha256,trial_start:now},env,now));
+  const b=await payload(await checkLicense({machine:code,nonce,app_sha256,trial_start:1},env,now+60));
+  assert.equal(a.trial_end,b.trial_end);assert.equal(b.kind,'trial');
+});

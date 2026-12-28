@@ -3,7 +3,7 @@
 Nhánh thử nghiệm được xây từ mã nguồn 1.2.14 trên GitHub và khôi phục trải nghiệm của 1.2.16 (tự vào dùng thử, bộ đếm HH:MM:SS, nhãn VIP). Chưa phải bản phát hành. Không đổi khóa xác thực VIP Ed25519 gốc.
 
 ## Cơ chế
-- Cloudflare D1 lưu mốc bắt đầu dùng thử sớm nhất theo mã máy đã băm SHA-256. Cài lại app không bắt đầu lại nếu mã máy không đổi và D1 được giữ nguyên.
+- Cloudflare D1 lưu mốc bắt đầu dùng thử không đổi sau lần xác thực đầu theo mã máy đã băm SHA-256. Cài lại app không bắt đầu lại nếu mã máy không đổi và D1 được giữ nguyên. Mốc từ các bản cũ được chuyển tiếp theo trạng thái còn lưu khi xác thực online lần đầu; nếu trạng thái cũ đã bị mất thì không thể khôi phục chính xác mốc trước đây.
 - Worker xác minh key VIP gốc bằng khóa công khai. VIP vĩnh viễn không mất hạn chỉ vì phải làm mới chứng nhận xác thực.
 - Chứng nhận Ed25519 do Worker ký gắn với mã máy, mã yêu cầu ngẫu nhiên và SHA-256 của file EXE ứng dụng đã được phê duyệt. Ứng dụng xác minh chữ ký, thời hạn và nội dung; không tin phản hồi JSON chưa ký.
 - Kiểm tra online mỗi 15 phút; khi dịch vụ gián đoạn, retry ngắn hơn. VIP dùng chứng nhận đã xác thực tối đa 24 giờ tính từ lần xác thực thành công; dùng thử tối đa 1 giờ và không vượt 72 giờ kể từ mốc bắt đầu. Lần đầu/đổi bản build cần có Internet.

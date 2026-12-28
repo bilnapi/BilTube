@@ -26,9 +26,9 @@ export async function checkLicense(input,env,now=Math.floor(Date.now()/1000)){
   const signer=await crypto.subtle.importKey('pkcs8',from64(env.LEASE_PRIVATE_KEY),{name:'Ed25519'},false,['sign']);
   const vip=await validVip(vipPub,machine,key);
   const hash=b64(await crypto.subtle.digest('SHA-256',enc.encode('BilTube-D1-v1\n'+machine)));
-  // A local historical start can only shorten the trial, never extend the server's record.
+  // Honor the local historical start on first migration only. Subsequent requests cannot change the server's start.
   const start=Number.isSafeInteger(trial_start)&&trial_start>0?Math.min(trial_start,now):now;
-  const row=await env.DB.prepare('INSERT INTO entitlements (machine_hash, trial_start) VALUES (?, ?) ON CONFLICT(machine_hash) DO UPDATE SET trial_start = MIN(entitlements.trial_start, excluded.trial_start) RETURNING trial_start, blocked').bind(hash,start).first();
+  const row=await env.DB.prepare('INSERT INTO entitlements (machine_hash, trial_start) VALUES (?, ?) ON CONFLICT(machine_hash) DO UPDATE SET trial_start = entitlements.trial_start RETURNING trial_start, blocked').bind(hash,start).first();
   if(!row||!Number.isSafeInteger(row.trial_start))throw Error('database unavailable');
   const trialEnd=row.trial_start+TRIAL;
   const kind=row.blocked?'expired':vip?'vip':now<trialEnd?'trial':'expired';
