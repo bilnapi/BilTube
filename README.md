@@ -13,8 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bilnapi/BilTube/releases/latest"><img alt="Tải BilTube — phiên bản mới nhất" src="https://img.shields.io/badge/T%E1%BA%A2I%20BILTUBE-8b50ef?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.16/BilTube_1.2.16_Setup.exe"><img alt="Tải trực tiếp BilTube 1.2.16 cho Windows" src="https://img.shields.io/badge/T%E1%BA%A2I%20BILTUBE%201.2.16-8b50ef?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
   <a href="#ủng-hộ-biltube"><img alt="Ủng hộ BilTube" src="https://img.shields.io/badge/%E1%BB%A6NG%20H%E1%BB%98-F0307E?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.16/BilTube_1.2.16_Setup.exe">⬇️ Tải BilTube 1.2.16 (.exe)</a></strong> · Windows 10/11 64-bit
 </p>
 
 <p align="center">
