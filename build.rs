@@ -1,4 +1,6 @@
 fn main() {
+    println!("cargo:rerun-if-env-changed=BILTUBE_LICENSE_URL");
+    println!("cargo:rerun-if-env-changed=BILTUBE_LEASE_PUBLIC_KEY");
     #[cfg(not(windows))]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         println!("cargo:rerun-if-changed=assets/streamtube.rc");

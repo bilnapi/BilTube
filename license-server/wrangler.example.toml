@@ -1,0 +1,12 @@
+name = "biltube-license"
+main = "worker.mjs"
+compatibility_date = "2026-12-28"
+
+[vars]
+VIP_PUBLIC_KEY = "REPLACE_WITH_EXISTING_VIP_PUBLIC_KEY"
+APP_SHA256 = "REPLACE_WITH_SHA256_OF_BilTubeAurora.exe"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "biltube-license"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

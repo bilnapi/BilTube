@@ -2,8 +2,10 @@
 setlocal EnableExtensions DisableDelayedExpansion
 title BilTube - Windows x64 builder
 cd /d "%~dp0"
+if not defined BILTUBE_LICENSE_URL (echo Set BILTUBE_LICENSE_URL to the HTTPS Worker /v1/check endpoint. & pause & exit /b 1)
+if not defined BILTUBE_LEASE_PUBLIC_KEY (echo Set BILTUBE_LEASE_PUBLIC_KEY to the separate online public key. & pause & exit /b 1)
 echo ====================================================
-echo   BilTube 1.2.14 - Windows 10/11 x64
+echo   BilTube 1.2.17 - Windows 10/11 x64
 echo   BUILD SOURCE - create real Windows installer
 echo ====================================================
 if /i "%PROCESSOR_ARCHITECTURE%"=="x86" if not defined PROCESSOR_ARCHITEW6432 goto :arch
@@ -51,10 +53,10 @@ if not exist "installer\notices\RUST_DEPENDENCY_NOTICES.txt" (
 for %%F in (THIRD_PARTY_NOTICE.txt RUST_DEPENDENCY_NOTICES.txt GPL-2.0.txt GPL-3.0.txt) do (
  copy /y "installer\notices\%%F" "%STAGE%\%%F" >nul || goto :error
 )
-"%NSIS%" /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BilTube_1.2.14_Setup.exe" "installer\biltube-aurora-preview.nsi" || goto :error
-if not exist "dist\BilTube_1.2.14_Setup.exe" goto :error
+"%NSIS%" /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BilTube_1.2.17_Setup.exe" "installer\biltube-aurora-preview.nsi" || goto :error
+if not exist "dist\BilTube_1.2.17_Setup.exe" goto :error
 echo.
-echo SUCCESS: dist\BilTube_1.2.14_Setup.exe
+echo SUCCESS: dist\BilTube_1.2.17_Setup.exe
 explorer "%~dp0dist"
 pause
 exit /b 0

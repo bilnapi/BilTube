@@ -22,8 +22,8 @@ fn copy(h:H,s:&str)->bool{unsafe{let w=wide(s);if OpenClipboard(h)==0{return fal
 unsafe extern "system" fn proc(h:H,msg:u32,w:U,l:L)->L{unsafe{match msg{
  WM_COMMAND=>{let id=(w&0xffff) as u16;match id{
  COPY=>{let c=UI.with(|v|v.borrow().as_ref().unwrap().code.clone());if copy(h,&c){message(h,"Đã sao chép mã máy.");}else{message(h,"Không thể sao chép. Hãy bôi đen mã máy rồi nhấn Ctrl+C.");}0},
- ACT=>{let key=UI.with(|v|v.borrow().as_ref().unwrap().key);let mut text=[0u16;1024];let n=GetWindowTextW(key,text.as_mut_ptr(),1024);let k=String::from_utf16_lossy(&text[..n.max(0) as usize]);if super::activate(&k){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);message(h,"Kích hoạt thành công! BilTube dùng vĩnh viễn trên máy này.");DestroyWindow(h);}else{message(h,"Key không hợp lệ, sai mã máy hoặc không lưu được. Kiểm tra key và thử lại.");}0},
- CONT=>{let allow=UI.with(|v|v.borrow().as_ref().unwrap().allow);if allow&&super::status().allowed(){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);DestroyWindow(h);}else{message(h,"Bạn đã hết thời gian dùng thử. Cần key vĩnh viễn để tiếp tục.");}0},
+ ACT=>{let key=UI.with(|v|v.borrow().as_ref().unwrap().key);let mut text=[0u16;1024];let n=GetWindowTextW(key,text.as_mut_ptr(),1024);let k=String::from_utf16_lossy(&text[..n.max(0) as usize]);if super::activate(&k){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);message(h,"Kích hoạt thành công! BilTube dùng vĩnh viễn trên máy này.");DestroyWindow(h);}else{message(h,"Không thể xác thực key. Kiểm tra mã máy, kết nối Internet và thử lại.");}0},
+ CONT=>{if super::retry_status().allowed(){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);DestroyWindow(h);}else{message(h,"Chưa xác thực được bản quyền. Kiểm tra Internet hoặc nhập key VIP.");}0},
  EXIT=>{DestroyWindow(h);0},_=>DefWindowProcW(h,msg,w,l)}},
  WM_CLOSE=>{DestroyWindow(h);0},WM_DESTROY=>{PostQuitMessage(0);0},_=>DefWindowProcW(h,msg,w,l)}}}
 unsafe fn control(parent:H,class:&str,title:&str,style:u32,x:i32,y:i32,w:i32,h:i32,id:u16)->H{unsafe{let c=CreateWindowExW(0,wide(class).as_ptr(),wide(title).as_ptr(),WS_CHILD|WS_VISIBLE|style,x,y,w,h,parent,id as usize as H,GetModuleHandleW(ptr::null()),ptr::null_mut());if !c.is_null(){SendMessageW(c,WM_SETFONT,GetStockObject(17) as usize,1);}c}}
@@ -39,9 +39,9 @@ pub fn show(status:Status,manage:bool)->bool{unsafe{
  control(window,"STATIC","Key kích hoạt:",0,24,148,500,20,0);
  let key=control(window,"EDIT","",WS_TABSTOP|WS_BORDER|ES_AUTOHSCROLL,24,171,502,29,0);
  UI.with(|v|v.borrow_mut().as_mut().unwrap().key=key);
- control(window,"STATIC","Mỗi key dùng vĩnh viễn cho đúng mã máy. Không cần Internet.",0,24,211,500,20,0);
+ control(window,"STATIC","Key VIP vĩnh viễn theo mã máy. Cần Internet định kỳ.",0,24,211,500,20,0);
  control(window,"BUTTON","Kích hoạt",WS_TABSTOP,24,246,146,34,ACT);
- if allow&&!manage{control(window,"BUTTON","Dùng thử tiếp",WS_TABSTOP,178,246,166,34,CONT);}
+ if (allow||status==Status::NetworkRequired)&&!manage{control(window,"BUTTON","Thử lại",WS_TABSTOP,178,246,166,34,CONT);}
  control(window,"BUTTON",if manage{"Đóng"}else{"Thoát"},WS_TABSTOP,354,246,172,34,EXIT);
  ShowWindow(window,5);UpdateWindow(window);SetForegroundWindow(window);SetFocus(key);
  let mut msg:Msg=std::mem::zeroed();while GetMessageW(&mut msg,ptr::null_mut(),0,0)>0{if IsDialogMessageW(window,&mut msg)==0{TranslateMessage(&msg);DispatchMessageW(&msg);}}

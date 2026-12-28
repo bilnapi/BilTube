@@ -29,6 +29,7 @@ mod updater;
 mod update_feed;
 #[cfg(windows)] mod license;
 #[cfg(windows)] mod license_core;
+#[cfg(windows)] mod license_online;
 
 use gpui_kit::*;
 
@@ -191,9 +192,18 @@ fn main() {
             perf::mark("window open");
             #[cfg(windows)]
             cx.spawn(async move |cx| {
+                let mut ticks=0u32;
+                let mut previous=crate::license::display_status();
                 loop {
-                    cx.background_executor().timer(std::time::Duration::from_secs(15)).await;
-                    let status = crate::ui::blocking(crate::license::status).await;
+                    cx.background_executor().timer(std::time::Duration::from_secs(1)).await;
+                    ticks+=1;
+                    let visible=crate::license::display_status();
+                    let refresh=ticks>=15||!visible.allowed();
+                    let status=if refresh{
+                        ticks=0;
+                        crate::ui::blocking(crate::license::status).await
+                    }else{visible};
+                    if status!=previous{let _=cx.update(|cx|cx.refresh_windows());previous=status;}
                     if !status.allowed() {
                         let _ = cx.update(|cx| {
                             for player in player::controller::tab_players(cx) { player.update(cx, |p,cx| {p.save_progress(true); p.stop(cx);}); }

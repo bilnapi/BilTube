@@ -3763,6 +3763,20 @@ impl AppView {
                             .child(crate::ui::logo(px(32.)))
                             .child(crate::ui::wordmark(cx)),
                     )
+                    .when(cfg!(windows),|d|{
+                        #[cfg(windows)] {
+                            let status=crate::license::display_status();
+                            let (caption,color)=match status {
+                                crate::license_core::Status::Active=>("VIP".to_string(),0xffd34e),
+                                crate::license_core::Status::Trial(n)=>(format!("{:02}:{:02}:{:02}",n/3600,n%3600/60,n%60),0xffab64),
+                                _=>("Bản quyền".to_string(),0xf0307e)
+                            };
+                            d.child(div().id("biltube-entitlement").flex_none().px_2().py_1().rounded_md().border_1()
+                                .border_color(rgb(color)).text_color(rgb(color)).text_xs().child(caption)
+                                .cursor_pointer().on_click(|_,_,_|crate::license::open_manager()))
+                        }
+                        #[cfg(not(windows))] {d}
+                    })
                     .child(icon_button("menu", "menu", cx).on_click(cx.listener(|this, _, window, cx| {
                         if this.menu_is_drawer(window) {
                             this.drawer_open ^= true;

@@ -1383,7 +1383,7 @@ impl SettingsPage {
         card(cx)
             .child(row("BilTube", &tf!("Version {0}", env!("CARGO_PKG_VERSION")), div(), cx))
             .when(cfg!(windows), |d| {
-                #[cfg(windows)] { d.child(row_text("Bản quyền", "Dùng thử 3 ngày hoặc kích hoạt vĩnh viễn theo mã máy.", pill("biltube-license", Some("lock"), "Kích hoạt", cx).on_click(|_,_,_| crate::license::open_manager()), cx)) }
+                #[cfg(windows)] { d.child(row_text("Bản quyền", &crate::license::label(), pill("biltube-license", Some("lock"), "Kích hoạt", cx).on_click(|_,_,_| crate::license::open_manager()), cx)) }
                 #[cfg(not(windows))] { d }
             })
             .child(row_text("Tự động cập nhật", "Tự tải bản phát hành chính thức; chờ khi không phát hoặc tải video rồi khởi động lại.", switch("biltube-auto-update", store::settings_snapshot().auto_update, |s,v| s.auto_update=v, cx), cx))
