@@ -92,8 +92,13 @@ jobs:
           using System;
           using System.Runtime.InteropServices;
           public static class BilTubeSmokeUI {
-            [DllImport("user32.dll", CharSet=CharSet.Unicode)]
-            public static extern IntPtr FindWindow(string cls, string title);
+            // Marshal the null title in managed C# rather than via PowerShell's
+            // string binder (which can convert $null into an empty string).
+            [DllImport("user32.dll", EntryPoint="FindWindowW", CharSet=CharSet.Unicode, ExactSpelling=true)]
+            private static extern IntPtr FindWindowNative(string cls, string title);
+            public static IntPtr FindWindowByClass(string cls) {
+                return FindWindowNative(cls, null);
+            }
             [DllImport("user32.dll")]
             public static extern IntPtr GetDlgItem(IntPtr wnd, int id);
             [DllImport("user32.dll")]
@@ -122,22 +127,39 @@ jobs:
           if (-not (Test-Path $shortcut)) { throw 'Desktop shortcut missing' }
           $wsh=New-Object -ComObject WScript.Shell
           if ($wsh.CreateShortcut($shortcut).TargetPath -ne (Join-Path $inst 'BilTubeAurora.exe')) { throw 'Shortcut target mismatch' }
+          $licensePath=Join-Path $env:LOCALAPPDATA 'BilTube License\entitlement-v2.dat'
+          $licenseReg='HKCU:\Software\BilTubeLicensed\Entitlement'
           $wnd=[IntPtr]::Zero
           for ($i=0;$i -lt 60;$i++) {
-            $wnd=[BilTubeSmokeUI]::FindWindow('BilTubeLicenseDialogV2',$null)
+            $wnd=[BilTubeSmokeUI]::FindWindowByClass('BilTubeLicenseDialogV2')
             if ($wnd -ne [IntPtr]::Zero) {break}
             Start-Sleep -Seconds 1
           }
-          if ($wnd -eq [IntPtr]::Zero) { throw 'Native activation dialog did not appear after Auto Update handoff' }
+          if ($wnd -eq [IntPtr]::Zero) {
+            # Diagnostic evidence only: a missing window still fails the test.
+            Write-Host "Runner session: $((Get-Process -Id $PID).SessionId); interactive: $([Environment]::UserInteractive)"
+            Get-Process BilTubeAurora -ErrorAction SilentlyContinue |
+              Select-Object Id, SessionId, Path, MainWindowHandle, MainWindowTitle |
+              Format-List | Out-Host
+            Write-Host "Trial file exists: $(Test-Path $licensePath); trial registry value exists: $([bool](Get-ItemProperty -Path $licenseReg -Name StateV2 -ErrorAction SilentlyContinue))"
+            Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -in @('Application Error','Windows Error Reporting','SideBySide') -and $_.Message -match 'BilTubeAurora' } |
+              Select-Object -First 5 TimeCreated, Id, ProviderName, Message | Format-List | Out-Host
+            throw 'Native activation dialog did not appear after Auto Update handoff'
+          }
+          # Verify that the detected window belongs to the installed build.
+          [uint32]$dialogPid=0
+          [void][BilTubeSmokeUI]::GetWindowThreadProcessId($wnd,[ref]$dialogPid)
+          $dialogProcess=Get-Process -Id $dialogPid -ErrorAction Stop
+          if ($dialogProcess.Path -ne (Join-Path $inst 'BilTubeAurora.exe')) { throw 'License dialog is not owned by installed BilTube' }
+          Write-Host "Native activation dialog detected: PID $dialogPid, session $($dialogProcess.SessionId)"
           foreach ($id in 101,102,103,104) {
             if ([BilTubeSmokeUI]::GetDlgItem($wnd,$id) -eq [IntPtr]::Zero) { throw "Missing license dialog control $id" }
           }
-          $licensePath=Join-Path $env:LOCALAPPDATA 'BilTube License\entitlement-v2.dat'
-          $licenseReg='HKCU:\Software\BilTubeLicensed\Entitlement'
           if (-not (Test-Path $licensePath)) { throw 'Trial file missing after real app launch' }
           if (-not (Get-ItemProperty $licenseReg -Name StateV2 -ErrorAction Stop)) { throw 'Trial registry missing' }
           # Close the actual startup gate without enabling playback on a virtual GPU.
-          [void][BilTubeSmokeUI]::PostMessage($wnd,0x0010,[UIntPtr]::Zero,[IntPtr]::Zero)
+          if (-not [BilTubeSmokeUI]::PostMessage($wnd,0x0010,[UIntPtr]::Zero,[IntPtr]::Zero)) { throw 'Could not close native activation dialog' }
           $limit=[DateTime]::UtcNow.AddSeconds(30)
           while ((Get-Process BilTubeAurora -ErrorAction SilentlyContinue) -and [DateTime]::UtcNow -lt $limit) { Start-Sleep -Seconds 1 }
           if (Get-Process BilTubeAurora -ErrorAction SilentlyContinue) { throw 'App did not exit after closing license gate' }
