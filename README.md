@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Trình phát video cho Windows · Tiếng Việt · Màu sắc của riêng bạn</strong>
+  <strong>Trình phát video cho Windows · Tiếng Việt · Tự động cập nhật</strong>
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="#tính-năng">Tính năng</a> · <a href="#cài-đặt">Cài đặt</a> · <a href="#cập-nhật">Cập nhật</a> · <a href="#ủng-hộ-biltube">Ủng hộ</a> · <a href="https://github.com/bilnapi/BilTube/releases">Các phiên bản</a>
+  <a href="#tính-năng">Tính năng</a> · <a href="#cài-đặt">Cài đặt</a> · <a href="#bản-quyền-vip">Bản quyền VIP</a> · <a href="#cập-nhật">Cập nhật</a> · <a href="#ủng-hộ-biltube">Ủng hộ</a> · <a href="https://github.com/bilnapi/BilTube/releases">Các phiên bản</a>
 </p>
 
 ---
@@ -54,28 +54,49 @@
 
 ## Cài đặt
 
+**Phiên bản phát hành mới nhất: 1.2.16** · 28/12/2026
+
+[Tải trực tiếp BilTube 1.2.16 cho Windows (.exe)](https://github.com/bilnapi/BilTube/releases/download/v1.2.16/BilTube_1.2.16_Setup.exe) · [Xem phiên bản mới nhất](https://github.com/bilnapi/BilTube/releases/latest)
+
 **Yêu cầu:** Windows 10 hoặc Windows 11, 64-bit (x64).
 
 1. Truy cập [trang tải phiên bản mới nhất](https://github.com/bilnapi/BilTube/releases/latest).
 2. Trong mục **Assets**, tải tệp `BilTube_<phiên bản>_Setup.exe` (không cần tải Source code).
 3. Chạy bộ cài, sau đó mở **BilTube** từ Desktop hoặc Start Menu.
 
+## Bản quyền VIP
+
+BilTube cho phép dùng thử miễn phí **72 giờ (3 ngày)** và kích hoạt vĩnh viễn bằng key theo mã máy.
+
+| Trạng thái | Hiển thị và sử dụng |
+| :--- | :--- |
+| Dùng thử | Tự động bắt đầu khi mở lần đầu trên máy chưa kích hoạt. Không cần đóng hộp thoại bản quyền để vào ứng dụng; thời gian còn lại được đếm ngược từ 72 giờ. |
+| VIP | Sau khi kích hoạt thành công, nhãn **VIP** màu vàng xuất hiện trong khung cạnh logo BilTube. Ẩn bộ đếm dùng thử; bản quyền có thời hạn vĩnh viễn. |
+| Hết hạn | Khi thời gian dùng thử về 0, cần kích hoạt bản quyền để tiếp tục sử dụng. |
+
+**Cách kích hoạt:**
+
+1. Mở nút bản quyền (biểu tượng ổ khóa) hoặc vào **Cài đặt → Giới thiệu → Bản quyền**.
+2. Sao chép mã máy và gửi cho Tuấn Bil để nhận key tương ứng.
+3. Nhập key và bấm **Kích hoạt**.
+
+Key vĩnh viễn gắn với mã máy, xác minh ngoại tuyến, không cần đăng nhập tài khoản mới. Mã máy chỉ được gửi khi người dùng chủ động chia sẻ.
+
 ## Cập nhật
 
-Chọn **Kiểm tra cập nhật** cạnh nút đổi màu giao diện hoặc trong Cài đặt → Giới thiệu. Khi có bản mới, BilTube sẽ kiểm tra tệp cài đặt và có thể tự cập nhật lúc ứng dụng rảnh.
+Chọn **Kiểm tra cập nhật** trên thanh công cụ hoặc trong **Cài đặt → Giới thiệu**. Nếu bật **Tự động cập nhật**, BilTube sẽ kiểm tra bản phát hành chính thức, xác thực tệp cài và chờ khi ứng dụng rảnh để cập nhật.
 
-**Bản 1.2.14 — dùng thử 3 ngày / key vĩnh viễn**
+Không cần gỡ bản cũ trước khi nâng cấp; dữ liệu và cài đặt hiện tại được giữ lại theo quy trình nâng cấp.
 
-- Bản Windows chính thức dùng thử 72 giờ kể từ lần mở đầu tiên; bản 1.2.12 cập nhật lên sẽ bắt đầu thử nếu máy chưa có bản quyền.
-- Hết hạn, mở màn hình kích hoạt, sao chép mã máy và liên hệ Tuấn Bil để nhận key riêng cho mã máy đó. Kích hoạt ngoại tuyến, không phải đăng nhập tài khoản mới.
-- Mã máy và trạng thái bản quyền được xử lý trên máy; mã máy chỉ được gửi đi nếu người dùng chủ động chia sẻ. Các bản quay lại 1.2.12 không thể bị khóa từ xa.
-- Nâng cấp tại chỗ giữ dữ liệu, lựa chọn thống kê, màu sắc và Auto Update; không cần gỡ bản cũ.
+### Các phiên bản khuyến nghị
 
-**Các tính năng giữ từ 1.2.12**
+| Phiên bản | Nội dung |
+| :--- | :--- |
+| [v1.2.16](https://github.com/bilnapi/BilTube/releases/tag/v1.2.16) | **Mới nhất** — tự động vào dùng thử nếu còn hạn, hiển thị bộ đếm 72 giờ hoặc trạng thái VIP. |
+| [v1.2.15](https://github.com/bilnapi/BilTube/releases/tag/v1.2.15) | Bản trước đó với hiển thị trạng thái bản quyền. |
+| [v1.2.14](https://github.com/bilnapi/BilTube/releases/tag/v1.2.14) | Bản cầu nối hỗ trợ tên bộ cài cũ và mới, bổ sung dùng thử 72 giờ và key vĩnh viễn. |
 
-- Hiện số phần trăm âm lượng ngay giữa video khi lăn chuột, tự ẩn sau 1,2 giây.
-- Tinh gọn Cài đặt: bỏ mục Nhập / xuất.
-- Giữ dữ liệu cũ, giao diện đổi màu và Auto Update.
+Người dùng v1.2.5–v1.2.7 cần bản cầu nối v1.2.14 để tương thích tên bộ cài cũ; cũng có thể tải và cài thủ công bản mới nhất nếu Auto Update không tìm thấy bản phù hợp.
 
 [Xem toàn bộ các bản phát hành](https://github.com/bilnapi/BilTube/releases).
 
@@ -110,7 +131,7 @@ Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil đ�
 <details>
 <summary><strong>Biên dịch từ mã nguồn</strong></summary>
 
-Phiên bản mã nguồn hiện tại: **1.2.14**.
+Phiên bản khai báo trong mã nguồn nhánh `main`: **1.2.14**. Bản cài Windows phát hành mới nhất là **1.2.16**; bộ cài biên dịch theo mã nguồn hiện tại không mặc nhiên tương đương bản phát hành mới nhất.
 
 1. Cài Visual Studio 2022 Build Tools (C++ và Windows SDK), Rust stable x64 MSVC và NSIS 3.x.
 2. Bổ sung runtime DLL theo [hướng dẫn runtime](third_party/RUNTIME.md). Hai tệp DLL không được lưu trong Git.
@@ -124,12 +145,12 @@ Xem [DOC_TRUOC.txt](DOC_TRUOC.txt) để đọc hướng dẫn đầy đủ.
 <details>
 <summary><strong>Quy trình phát hành và tương thích Auto Update</strong></summary>
 
-- Sau khi kiểm thử, tạo Release chính thức `v1.2.14` và đính kèm `BilTube_1.2.14_Setup.exe`; các phiên bản tiếp theo sử dụng phiên bản tương ứng.
-- Giữ Release **v1.2.8** cùng hai tệp có cùng byte: `BilTube_1.2.8_Setup.exe` và `BilTube_Aurora_1.2.8_Setup.exe` để máy 1.2.5–1.2.7 nâng cấp tự động qua bản cầu nối.
-- Từ v1.2.9 chỉ cần tên bộ cài mới. Auto Update bỏ qua pre-release, draft, tệp không đúng tên và tệp không có SHA-256 hợp lệ do GitHub cung cấp.
-- Người dùng bản cũ chưa có Auto Update cần cài thủ công bản hiện hành.
+- Sau khi kiểm thử, tạo Release chính thức theo định dạng `vX.Y.Z` và đính kèm `BilTube_X.Y.Z_Setup.exe` đúng với phiên bản.
+- Giữ Release **v1.2.14** cùng hai tệp có cùng SHA-256: `BilTube_1.2.14_Setup.exe` và `BilTube_Aurora_1.2.14_Setup.exe` để hỗ trợ máy v1.2.5–v1.2.7 nâng cấp qua bản cầu nối.
+- Từ v1.2.15 trở đi sử dụng tên bộ cài mới. Auto Update bỏ qua pre-release, draft, tệp không đúng tên và tệp không có SHA-256 hợp lệ do GitHub cung cấp.
+- Giữ các bản v1.2.14, v1.2.15 và v1.2.16 phục vụ kế hoạch dọn các Release/tag cũ.
+- Người dùng không cập nhật tự động được cần cài thủ công bản hiện hành.
 - Không đưa token đăng nhập, dữ liệu người dùng, thư mục target/dist, runtime lớn hoặc khóa bí mật/công cụ tạo key vào lịch sử Git. Chỉ khóa công khai xác minh Ed25519 nằm trong mã nguồn.
-- Bản 1.2.14 thay kênh tải chính sau khi thử bộ cài trên Windows; giữ các bản cầu nối cần thiết cho máy cũ.
 
 </details>
 
