@@ -66,21 +66,9 @@
 
 ## Bản quyền VIP
 
-BilTube cho phép dùng thử miễn phí **72 giờ (3 ngày)** và kích hoạt vĩnh viễn bằng key theo mã máy.
-
-| Trạng thái | Hiển thị và sử dụng |
-| :--- | :--- |
-| Dùng thử | Tự động bắt đầu khi mở lần đầu trên máy chưa kích hoạt. Không cần đóng hộp thoại bản quyền để vào ứng dụng; thời gian còn lại được đếm ngược từ 72 giờ. |
-| VIP | Sau khi kích hoạt thành công, nhãn **VIP** màu vàng xuất hiện trong khung cạnh logo BilTube. Ẩn bộ đếm dùng thử; bản quyền có thời hạn vĩnh viễn. |
-| Hết hạn | Khi thời gian dùng thử về 0, cần kích hoạt bản quyền để tiếp tục sử dụng. |
-
-**Cách kích hoạt:**
-
-1. Mở nút bản quyền (biểu tượng ổ khóa) hoặc vào **Cài đặt → Giới thiệu → Bản quyền**.
-2. Sao chép mã máy và gửi cho Tuấn Bil để nhận key tương ứng.
-3. Nhập key và bấm **Kích hoạt**.
-
-Key vĩnh viễn gắn với mã máy, xác minh ngoại tuyến, không cần đăng nhập tài khoản mới. Mã máy chỉ được gửi khi người dùng chủ động chia sẻ.
+- **Dùng thử miễn phí:** 3 ngày.
+- **VIP:** Sử dụng vĩnh viễn.
+- Liên hệ Tuấn Bil để kích hoạt VIP.
 
 ## Cập nhật
 
@@ -88,17 +76,7 @@ Chọn **Kiểm tra cập nhật** trên thanh công cụ hoặc trong **Cài đ
 
 Không cần gỡ bản cũ trước khi nâng cấp; dữ liệu và cài đặt hiện tại được giữ lại theo quy trình nâng cấp.
 
-### Các phiên bản khuyến nghị
-
-| Phiên bản | Nội dung |
-| :--- | :--- |
-| [v1.2.16](https://github.com/bilnapi/BilTube/releases/tag/v1.2.16) | **Mới nhất** — tự động vào dùng thử nếu còn hạn, hiển thị bộ đếm 72 giờ hoặc trạng thái VIP. |
-| [v1.2.15](https://github.com/bilnapi/BilTube/releases/tag/v1.2.15) | Bản trước đó với hiển thị trạng thái bản quyền. |
-| [v1.2.14](https://github.com/bilnapi/BilTube/releases/tag/v1.2.14) | Bản cầu nối hỗ trợ tên bộ cài cũ và mới, bổ sung dùng thử 72 giờ và key vĩnh viễn. |
-
-Người dùng v1.2.5–v1.2.7 cần bản cầu nối v1.2.14 để tương thích tên bộ cài cũ; cũng có thể tải và cài thủ công bản mới nhất nếu Auto Update không tìm thấy bản phù hợp.
-
-[Xem toàn bộ các bản phát hành](https://github.com/bilnapi/BilTube/releases).
+[Xem các phiên bản](https://github.com/bilnapi/BilTube/releases).
 
 ---
 
