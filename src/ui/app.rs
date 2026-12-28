@@ -564,6 +564,37 @@ fn open_support(pos: Point<Pixels>, window: &mut Window, cx: &mut App) {
     cx.refresh_windows();
 }
 
+
+struct ZaloSupportMenu;
+impl Render for ZaloSupportMenu {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = pal(cx);
+        div().w(px(340.)).flex().flex_col().items_center().gap_2().py_2().px_2().text_color(p.text)
+            .child(div().font_weight(FontWeight::BOLD).child("BilTube Hỗ Trợ"))
+            .child(div().text_sm().text_color(p.text2).child("Quét QR để tham gia nhóm Zalo"))
+            .child(img(SharedString::from("brand/zalo-support.png")).w(px(240.)).h(px(240.)).flex_none().object_fit(ObjectFit::Contain))
+            .child(div().id("zalo-support-link").text_xs().text_color(p.accent).cursor_pointer()
+                .child(crate::zalo_support::GROUP_URL)
+                .on_click(|_, _, _| { let _ = open::that_detached(crate::zalo_support::GROUP_URL); }))
+            .child(div().flex().items_center().gap_2()
+                .child(div().id("zalo-support-open").flex().items_center().gap_2().px_3().py_2().rounded_lg()
+                    .bg(p.accent).text_color(p.chip_active_fg).cursor_pointer()
+                    .child("Mở nhóm Zalo")
+                    .on_click(|_, _, _| { let _ = open::that_detached(crate::zalo_support::GROUP_URL); }))
+                .child(div().id("zalo-support-copy").flex().items_center().gap_2().px_3().py_2().rounded_lg()
+                    .bg(p.accent.opacity(0.14)).text_color(p.text).cursor_pointer()
+                    .child(icon("copy").size_4().text_color(p.text)).child("Sao chép link")
+                    .on_click(|_, _, cx| crate::ui::copy_text_to_clipboard(crate::zalo_support::GROUP_URL.to_string(), cx))))
+            .child(div().text_xs().text_color(p.text2).child("Hỗ trợ sử dụng, báo lỗi và nhận key VIP."))
+    }
+}
+fn open_zalo_support(pos: Point<Pixels>, window: &mut Window, cx: &mut App) {
+    let view = cx.new(|_| ZaloSupportMenu);
+    cx.set_global(MenuWindow(Some(window.window_handle())));
+    cx.set_global(OpenMenu(Some((pos, MenuContent::View(AnyView::from(view))))));
+    cx.refresh_windows();
+}
+
 /// Compact palette panel: actual color swatches rather than an unlabeled icon list.
 struct QuickAppearance;
 impl Render for QuickAppearance {
@@ -3927,6 +3958,9 @@ impl AppView {
                         .child(div().text_color(rgb(0xf0307e)).text_size(px(19.)).child("♥"))
                         .when(width >= rem * 75., |d| d.child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(p.text).child("Ủng hộ")))
                         .on_click(|ev, window, cx| open_support(ev.position(), window, cx)))
+                    .child(icon_button("zalo-support-toolbar", "biltube-support", cx).bg(p.accent.opacity(0.14))
+                        .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Hỗ trợ Zalo").build(window, cx))
+                        .on_click(|ev, window, cx| open_zalo_support(ev.position(), window, cx)))
                     .child(icon_button("appearance", "palette", cx).bg(p.accent.opacity(0.14))
                         .on_click(|ev, window, cx| open_quick_appearance(ev.position(), window, cx)))
                     .child(div().id("biltube-check-update-toolbar").flex().flex_none().items_center().justify_center()
@@ -4343,6 +4377,11 @@ impl AppView {
                 .child(div().text_color(rgb(0xf0307e)).text_size(px(18.)).child("♥"))
                 .child(div().text_sm().text_color(p.text).child("Ủng hộ Tuấn Bil"))
                 .on_click(|ev, window, cx| open_support(ev.position(), window, cx)))
+            .child(div().id("zalo-support-sidebar").flex().items_center().gap_2().px_3().py_2().rounded_lg()
+                .cursor_pointer().hover(move |d| d.bg(p.hover))
+                .child(icon("biltube-support").size_5().text_color(p.text))
+                .child(div().text_sm().text_color(p.text).child("Hỗ trợ Zalo"))
+                .on_click(|ev, window, cx| open_zalo_support(ev.position(), window, cx)))
             .child(entry("s-set", "settings", "Settings", Route::Settings, route == Route::Settings, cx));
         col.into_any_element()
     }

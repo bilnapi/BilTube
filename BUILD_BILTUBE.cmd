@@ -5,7 +5,7 @@ cd /d "%~dp0"
 if not defined BILTUBE_LICENSE_URL (echo Set BILTUBE_LICENSE_URL to the HTTPS Worker /v1/check endpoint. & pause & exit /b 1)
 if not defined BILTUBE_LEASE_PUBLIC_KEY (echo Set BILTUBE_LEASE_PUBLIC_KEY to the separate online public key. & pause & exit /b 1)
 echo ====================================================
-echo   BilTube 1.2.18 - Windows 10/11 x64
+echo   BilTube 1.2.19 - Windows 10/11 x64
 echo   BUILD SOURCE - create real Windows installer
 echo ====================================================
 if /i "%PROCESSOR_ARCHITECTURE%"=="x86" if not defined PROCESSOR_ARCHITEW6432 goto :arch
@@ -54,10 +54,10 @@ for %%F in (THIRD_PARTY_NOTICE.txt RUST_DEPENDENCY_NOTICES.txt GPL-2.0.txt GPL-3
  copy /y "installer\notices\%%F" "%STAGE%\%%F" >nul || goto :error
 )
 powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $c=$env:CARGO_HOME; if(-not $c){$c=Join-Path $env:USERPROFILE '.cargo'}; $q=Get-ChildItem (Join-Path $c 'registry\src\*\qrcode-0.14.1\LICENSE*') -File; if(-not $q){throw 'qrcode license files missing'}; $out=Join-Path $env:STAGE 'THIRD_PARTY_NOTICE.txt'; [IO.File]::AppendAllText($out,[Environment]::NewLine+'qrcode 0.14.1 - MIT OR Apache-2.0'+[Environment]::NewLine); foreach($f in $q){[IO.File]::AppendAllText($out,[Environment]::NewLine+$f.Name+[Environment]::NewLine+[IO.File]::ReadAllText($f.FullName)+[Environment]::NewLine)}" || goto :error
-"%NSIS%" /INPUTCHARSET UTF8 /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BilTube_1.2.18_Setup.exe" "installer\biltube-aurora-preview.nsi" || goto :error
-if not exist "dist\BilTube_1.2.18_Setup.exe" goto :error
+"%NSIS%" /INPUTCHARSET UTF8 /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BilTube_1.2.19_Setup.exe" "installer\biltube-aurora-preview.nsi" || goto :error
+if not exist "dist\BilTube_1.2.19_Setup.exe" goto :error
 echo.
-echo SUCCESS: dist\BilTube_1.2.18_Setup.exe
+echo SUCCESS: dist\BilTube_1.2.19_Setup.exe
 explorer "%~dp0dist"
 pause
 exit /b 0

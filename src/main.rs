@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod api;
 mod assets;
+mod zalo_support;
 mod display;
 mod downloads;
 mod feed;

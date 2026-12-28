@@ -4,7 +4,7 @@ type H=*mut c_void;type L=isize;type U=usize;
 const WM_COMMAND:u32=0x111;const WM_CLOSE:u32=0x10;const WM_DESTROY:u32=2;const WM_SETFONT:u32=0x30;
 const WS_CHILD:u32=0x40000000;const WS_VISIBLE:u32=0x10000000;const WS_TABSTOP:u32=0x10000;const WS_BORDER:u32=0x800000;const ES_AUTOHSCROLL:u32=0x80;const ES_READONLY:u32=0x800;
 const COPY:u16=101;const ACT:u16=102;const CONT:u16=103;const EXIT:u16=104;const BUY:u16=105;
-const PAY_COPY:u16=201;const PAY_CLOSE:u16=202;const WM_PAINT:u32=0x000f;
+const PAY_COPY:u16=201;const PAY_CLOSE:u16=202;const ZALO_OPEN:u16=203;const ZALO_COPY:u16=204;const WM_PAINT:u32=0x000f;
 #[repr(C)]struct WndClass{style:u32,proc:Option<unsafe extern "system" fn(H,u32,U,L)->L>,cls_extra:i32,wnd_extra:i32,instance:H,icon:H,cursor:H,background:H,menu:*const u16,class:*const u16}
 #[repr(C)]struct Point{x:i32,y:i32}
 #[repr(C)]struct Rect{left:i32,top:i32,right:i32,bottom:i32}
@@ -62,7 +62,20 @@ pub fn show(status:Status,manage:bool)->bool{unsafe{
 
 // A small native payment window works even before the main app is unlocked.
 // Drawing black/white modules directly keeps integer scaling and a quiet zone.
-struct PaymentUi{reference:String,qr:qrcode::QrCode,done:bool}
+struct PaymentUi{reference:String,qr:qrcode::QrCode,zalo_qr:qrcode::QrCode,done:bool}
+unsafe fn draw_qr(hdc:H,qr:&qrcode::QrCode,left:i32,top:i32,side:i32){unsafe{
+    FillRect(hdc,&Rect{left,top,right:left+side,bottom:top+side},GetStockObject(0));
+    let n=qr.width();
+    let scale=(side/(n as i32+8)).max(1);
+    let offset=(side-n as i32*scale)/2;
+    let black=GetStockObject(4);
+    for y in 0..n{for x in 0..n{
+        if qr[(x,y)]==qrcode::types::Color::Dark{
+            let a=left+offset+x as i32*scale;let b=top+offset+y as i32*scale;
+            FillRect(hdc,&Rect{left:a,top:b,right:a+scale,bottom:b+scale},black);
+        }
+    }}
+}}
 thread_local!{static PAYMENT:RefCell<Option<PaymentUi>>=const{RefCell::new(None)};}
 unsafe extern "system" fn payment_proc(h:H,msg:u32,w:U,l:L)->L{unsafe{
  match msg{
@@ -70,19 +83,9 @@ unsafe extern "system" fn payment_proc(h:H,msg:u32,w:U,l:L)->L{unsafe{
         let mut ps:PaintStruct=std::mem::zeroed();
         let hdc=BeginPaint(h,&mut ps);
         if !hdc.is_null(){
-            const SIDE:i32=280;const LEFT:i32=72;const TOP:i32=77;
-            FillRect(hdc,&Rect{left:LEFT,top:TOP,right:LEFT+SIDE,bottom:TOP+SIDE},GetStockObject(0));
             PAYMENT.with(|v|{if let Some(ui)=v.borrow().as_ref(){
-                let n=ui.qr.width();
-                let scale=(SIDE/(n as i32+8)).max(1);
-                let offset=(SIDE-n as i32*scale)/2;
-                let black=GetStockObject(4);
-                for y in 0..n{for x in 0..n{
-                    if ui.qr[(x,y)]==qrcode::types::Color::Dark{
-                        let a=LEFT+offset+x as i32*scale;let b=TOP+offset+y as i32*scale;
-                        FillRect(hdc,&Rect{left:a,top:b,right:a+scale,bottom:b+scale},black);
-                    }
-                }}
+                draw_qr(hdc,&ui.qr,72,77,280);
+                draw_qr(hdc,&ui.zalo_qr,476,77,280);
             }});
         }
         EndPaint(h,&ps);0
@@ -90,6 +93,8 @@ unsafe extern "system" fn payment_proc(h:H,msg:u32,w:U,l:L)->L{unsafe{
     WM_COMMAND=>{match (w&0xffff) as u16{
         PAY_COPY=>{let c=PAYMENT.with(|v|v.borrow().as_ref().map(|s|s.reference.clone()));
             if let Some(c)=c{if copy(h,&c){message(h,"Đã sao chép nội dung chuyển khoản.");}else{message(h,"Không sao chép được. Chọn nội dung rồi nhấn Ctrl+C.");}}0},
+        ZALO_OPEN=>{if open::that_detached(crate::zalo_support::GROUP_URL).is_err(){message(h,"Không mở được trình duyệt. Hãy sao chép link nhóm Zalo.");}0},
+        ZALO_COPY=>{if copy(h,crate::zalo_support::GROUP_URL){message(h,"Đã sao chép link nhóm Zalo.");}else{message(h,"Không sao chép được. Chọn link rồi nhấn Ctrl+C.");}0},
         PAY_CLOSE=>{DestroyWindow(h);0},
         _=>DefWindowProcW(h,msg,w,l)}},
     WM_CLOSE=>{DestroyWindow(h);0},
@@ -101,14 +106,15 @@ fn show_payment(parent:H,machine:&str){unsafe{
     let Some(reference)=super::payment::reference(machine)else{message(parent,"Không lấy được mã máy để tạo VietQR.");return;};
     let Some(payload)=super::payment::payload(machine)else{message(parent,"Không tạo được nội dung VietQR.");return;};
     let Ok(qr)=qrcode::QrCode::new(payload.as_bytes())else{message(parent,"Không tạo được mã QR. Thử lại.");return;};
-    PAYMENT.with(|v|*v.borrow_mut()=Some(PaymentUi{reference:reference.clone(),qr,done:false}));
-    let cls=wide("BilTubeVipPaymentV1");let inst=GetModuleHandleW(ptr::null());
+    let Ok(zalo_qr)=qrcode::QrCode::new(crate::zalo_support::GROUP_URL.as_bytes())else{message(parent,"Không tạo được mã QR nhóm Zalo.");return;};
+    PAYMENT.with(|v|*v.borrow_mut()=Some(PaymentUi{reference:reference.clone(),qr,zalo_qr,done:false}));
+    let cls=wide("BilTubeVipPaymentV2");let inst=GetModuleHandleW(ptr::null());
     let c=WndClass{style:3,proc:Some(payment_proc),cls_extra:0,wnd_extra:0,instance:inst,icon:LoadIconW(inst,1usize as *const u16),cursor:LoadCursorW(ptr::null_mut(),32512usize as *const u16),background:16usize as H,menu:ptr::null(),class:cls.as_ptr()};
     RegisterClassW(&c);
-    let (w,h)=(440,536);
+    let (w,h)=(840,536);
     let window=CreateWindowExW(0,cls.as_ptr(),wide("BilTube - Mua VIP").as_ptr(),0x00c80000,(GetSystemMetrics(0)-w)/2,(GetSystemMetrics(1)-h)/2,w,h,parent,ptr::null_mut(),inst,ptr::null_mut());
     if window.is_null(){PAYMENT.with(|v|{v.borrow_mut().take();});message(parent,"Không mở được cửa sổ VietQR.");return;}
-    control(window,"STATIC","VIP vĩnh viễn • 200.000đ",1,12,10,400,24,0);
+    control(window,"STATIC","QR CHUYỂN KHOẢN • VIP 200.000đ",1,12,10,400,24,0);
     control(window,"STATIC",&format!("MB Bank • {}",super::payment::ACCOUNT_NAME),1,12,34,400,20,0);
     control(window,"STATIC",&format!("STK: {}",super::payment::ACCOUNT),1,12,54,400,20,0);
     control(window,"STATIC","Nội dung chuyển khoản:",0,16,363,400,20,0);
@@ -116,7 +122,14 @@ fn show_payment(parent:H,machine:&str){unsafe{
     let copy_btn=control(window,"BUTTON","Sao chép",WS_TABSTOP,309,382,99,30,PAY_COPY);
     control(window,"STATIC","Quét QR, kiểm tra đúng tên người nhận và số tiền.",1,12,419,400,20,0);
     control(window,"STATIC","Sau chuyển khoản, liên hệ Tuấn Bil để nhận key.",1,12,441,400,20,0);
-    control(window,"BUTTON","Đóng",WS_TABSTOP,166,463,92,25,PAY_CLOSE);
+    control(window,"STATIC","QR NHÓM ZALO • BILTUBE HỖ TRỢ",1,420,10,392,24,0);
+    control(window,"STATIC","Quét bằng Zalo để tham gia nhóm",1,420,34,392,20,0);
+    control(window,"STATIC","Hỗ trợ sử dụng và nhận key VIP",1,420,54,392,20,0);
+    control(window,"STATIC","Link nhóm Zalo:",0,428,363,380,20,0);
+    control(window,"EDIT",crate::zalo_support::GROUP_URL,WS_TABSTOP|WS_BORDER|ES_READONLY|ES_AUTOHSCROLL,428,384,376,27,0);
+    control(window,"BUTTON","Mở nhóm Zalo",WS_TABSTOP,428,418,184,30,ZALO_OPEN);
+    control(window,"BUTTON","Sao chép link",WS_TABSTOP,620,418,184,30,ZALO_COPY);
+    control(window,"BUTTON","Đóng",WS_TABSTOP,366,463,92,25,PAY_CLOSE);
     EnableWindow(parent,0);ShowWindow(window,5);UpdateWindow(window);SetForegroundWindow(window);SetFocus(copy_btn);
     let mut msg:Msg=std::mem::zeroed();
     loop{

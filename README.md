@@ -114,11 +114,11 @@ Nếu BilTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil đ�
 <details>
 <summary><strong>Biên dịch từ mã nguồn</strong></summary>
 
-Nhánh thử nghiệm hiện tại: **1.2.18**. Bản phát hành đang dùng là **1.2.17**. Xem [hướng dẫn VietQR](license-server/VIETQR.md) trước khi build bản thử.
+Nhánh thử nghiệm hiện tại: **1.2.19**. Thêm nhóm [BilTube Hỗ Trợ trên Zalo](https://zalo.me/g/tjqre6y4zhpftuk0lnmm) vào thanh công cụ, menu trái và cửa sổ Mua VIP. Xem [hướng dẫn VietQR](license-server/VIETQR.md) trước khi build bản thử.
 
 1. Cài Visual Studio 2022 Build Tools (C++ và Windows SDK), Rust stable x64 MSVC và NSIS 3.x.
 2. Bổ sung runtime DLL theo [hướng dẫn runtime](third_party/RUNTIME.md). Hai tệp DLL không được lưu trong Git.
-3. Chạy `BUILD_BILTUBE.cmd`. Bộ cài nằm tại `dist/BilTube_1.2.18_Setup.exe`.
+3. Chạy `BUILD_BILTUBE.cmd`. Bộ cài nằm tại `dist/BilTube_1.2.19_Setup.exe`.
 4. Kiểm thử trên Windows trước khi phát hành.
 
 Xem [DOC_TRUOC.txt](DOC_TRUOC.txt) để đọc hướng dẫn đầy đủ.
