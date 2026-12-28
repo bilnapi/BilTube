@@ -49,6 +49,12 @@ impl Status {
             Self::Expired => "00:00:00".into(),
         }
     }
+    pub fn remaining_label(self) -> String {
+        match self {
+            Self::Active => "Thời hạn còn lại: Vĩnh viễn".into(),
+            other => format!("Thời hạn còn lại: {}", other.badge_text()),
+        }
+    }
     pub fn label(self) -> String {
         match self {
             Self::Active => "Đã kích hoạt vĩnh viễn".into(),
@@ -70,6 +76,15 @@ impl Status {
      assert_eq!(trial.after_elapsed(TRIAL_SECONDS+1).badge_text(),"00:00:00");
      assert!(!trial.after_elapsed(TRIAL_SECONDS).allowed());
      assert_eq!(Status::Active.after_elapsed(u64::MAX).badge_text(),"VIP");
+ }
+ #[test]fn live_remaining_label_and_startup_gate(){
+     assert_eq!(Status::Active.remaining_label(),"Thời hạn còn lại: Vĩnh viễn");
+     assert_eq!(Status::Trial(TRIAL_SECONDS).remaining_label(),"Thời hạn còn lại: 72:00:00");
+     assert_eq!(Status::Trial(1).remaining_label(),"Thời hạn còn lại: 00:00:01");
+     assert_eq!(Status::Expired.remaining_label(),"Thời hạn còn lại: 00:00:00");
+     assert!(Status::Active.allowed());
+     assert!(Status::Trial(1).allowed());
+     assert!(!Status::Expired.allowed());
  }
  #[test]fn merge(){let a=State::fresh("BT-test",100);let mut b=State::fresh("BT-test",200);b.seen=500;let c=a.merge(b);assert_eq!((c.start,c.seen),(100,500));}
  #[test]fn rejects_malformed(){assert!(!verify("BT-test","BT1.test"));assert!(!verify("BT-test",""));}

@@ -45,7 +45,8 @@ static CLOCK:OnceLock<Mutex<Option<(Instant,u64)>>>=OnceLock::new();
 fn time()->u64{let mut g=CLOCK.get_or_init(||Mutex::new(None)).lock().unwrap();let n=now();let (start,wall)=*g.get_or_insert((Instant::now(),n));n.max(wall.saturating_add(start.elapsed().as_secs()))}
 pub fn status()->Status{let Some(c)=code()else{return Status::Expired;};let Some(_g)=lock()else{return Status::Expired;};let n=time();let Some(mut s)=load(&c,n)else{return Status::Expired;};let ret=s.status(n);if ret==Status::Active{return ret;}s.seen=s.seen.max(n);if !save(&s){return Status::Expired;}ret}
 pub(super) fn activate(k:&str)->bool{let Some(c)=code()else{return false;};if !license_core::verify(&c,k){return false;}let Some(_g)=lock()else{return false;};let n=time();let mut s=load(&c,n).unwrap_or_else(||State::fresh(&c,n));s.key=k.trim().into();save(&s)}
-pub fn gate()->bool{let s=status();s==Status::Active||dialog::show(s,false)}
+/// A valid lifetime key or a positive trial both open the app without a prompt.
+pub fn gate()->bool{let s=status();s.allowed()||dialog::show(s,false)}
 pub fn manage_only(){dialog::show(status(),true);}
 pub fn open_manager(){if let Ok(exe)=std::env::current_exe(){let _=std::process::Command::new(exe).arg("--activate").spawn();}}
 pub fn label()->String{status().label()}

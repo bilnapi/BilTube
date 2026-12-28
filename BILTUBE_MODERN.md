@@ -1,4 +1,4 @@
-# BilTube 1.2.15
+# BilTube 1.2.16
 
 An original dark/light accent-driven desktop UI, based on the user's Ember preview (Stream Tube, MIT).
 - Coordinated theme palettes, 8 manual colors and opt-in automatic RGB.
@@ -24,3 +24,5 @@ An original dark/light accent-driven desktop UI, based on the user's Ember previ
 - 1.2.14: Windows 72-hour trial, offline Ed25519 machine-bound activation, unchanged official installer/profile identifiers for in-place upgrade. Only the public verification key is shipped.
 
 - 1.2.15: verified gold VIP badge and live 72-hour countdown (HH:MM:SS) beside BilTube; locks at expiry without resetting existing trial/key.
+
+- 1.2.16: silent startup during valid trial, live verified remaining time in About, and lifetime status instead of generic trial copy.
