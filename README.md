@@ -8,6 +8,7 @@
 <p align="center">
   <a href="https://github.com/bilnapi/BilTube/releases/latest"><img src="https://img.shields.io/github/v/release/bilnapi/BilTube?style=flat-square&amp;color=8b50ef&amp;label=Phi%C3%AAn%20b%E1%BA%A3n" alt="Phiên bản mới nhất"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-3ea6ff?style=flat-square" alt="Windows 10/11 x64">
+  <a href="https://github.com/bilnapi/BilTube/releases"><img src="https://img.shields.io/github/downloads/bilnapi/BilTube/total?style=flat-square&amp;color=ab47bc&amp;label=L%C6%B0%E1%BB%A3t%20t%E1%BA%A3i" alt="Tổng lượt tải từ GitHub"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ba640?style=flat-square" alt="Giấy phép MIT"></a>
 </p>
 
@@ -19,7 +20,7 @@
 <p align="center"><a href="https://github.com/bilnapi/BilTube/releases/download/v1.2.20/BTube_1.2.20_Setup.exe"><strong>⬇️ Tải BTube 1.2.20 (.exe)</strong></a> · <a href="https://github.com/bilnapi/BilTube/releases/latest">Phiên bản mới nhất</a></p>
 
 <p align="center">
-  <a href="#tính-năng">Tính năng</a> · <a href="#cài-đặt">Cài đặt</a> · <a href="#vip-và-hỗ-trợ">VIP &amp; Hỗ trợ</a> · <a href="#ủng-hộ-btube">Ủng hộ</a>
+  <a href="#có-gì-mới">Có gì mới?</a> · <a href="#tính-năng">Tính năng</a> · <a href="#cài-đặt">Cài đặt</a> · <a href="#vip-và-hỗ-trợ">VIP &amp; Hỗ trợ</a> · <a href="#ủng-hộ-btube">Ủng hộ</a>
 </p>
 
 ---
@@ -49,6 +50,12 @@
 
 <p align="center"><sub>Icon BTube thật theo từng màu chủ đề. Banner và hình tính năng là minh họa thiết kế, không phải ảnh chụp màn hình ứng dụng.</sub></p>
 
+## Có gì mới?
+
+<p align="center"><a href="https://github.com/bilnapi/BilTube/releases/tag/v1.2.20"><img src="docs/media/btube-whats-new.webp" alt="BTube 1.2.20: tên và icon mới, tương thích nâng cấp từ bản cũ" width="100%"></a></p>
+
+<p align="center"><a href="https://github.com/bilnapi/BilTube/releases/tag/v1.2.20"><strong>Xem chi tiết bản phát hành 1.2.20</strong></a></p>
+
 ## Cài đặt
 
 **BTube 1.2.20** · Windows 10/11 64-bit (x64)
@@ -64,9 +71,8 @@
 <table>
   <tr>
     <td align="center" width="46%">
+      <a href="#cài-đặt"><img src="docs/media/btube-vip.webp" alt="BTube VIP: 200.000đ vĩnh viễn theo mã máy, dùng thử miễn phí 72 giờ" width="100%"></a>
       <h3>👑 BTube VIP</h3>
-      <p><strong>200.000đ / vĩnh viễn</strong></p>
-      <p>Dùng thử miễn phí 72 giờ.</p>
       <p>Mở mục Mua VIP trong ứng dụng để xem mã máy và quét VietQR đăng ký.</p>
       <p><sub>VIP theo mã máy, cần Internet để xác thực định kỳ.</sub></p>
     </td>
@@ -78,6 +84,29 @@
     </td>
   </tr>
 </table>
+
+## Câu hỏi thường gặp
+
+<details>
+<summary><strong>Đổi tên sang BTube có mất VIP không?</strong></summary>
+
+Bản 1.2.20 giữ tương thích key và dữ liệu cũ. Cài đè hoặc dùng cập nhật tự động, không cần gỡ phiên bản đang sử dụng.
+
+</details>
+
+<details>
+<summary><strong>Mua VIP và nhận key như thế nào?</strong></summary>
+
+Mở mục Mua VIP trong BTube để xem mã máy và VietQR thanh toán. Sau khi chuyển khoản, liên hệ Tuấn Bil qua [nhóm Zalo hỗ trợ](https://zalo.me/g/tjqre6y4zhpftuk0lnmm) để nhận key.
+
+</details>
+
+<details>
+<summary><strong>Không thấy bản cập nhật mới thì làm sao?</strong></summary>
+
+Tải bộ cài tại [Releases](https://github.com/bilnapi/BilTube/releases/latest) và cài đè. Nếu vẫn gặp lỗi, gửi ảnh màn hình và phiên bản đang dùng vào nhóm hỗ trợ.
+
+</details>
 
 ## Ủng hộ BTube
 
