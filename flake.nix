@@ -68,17 +68,17 @@
           doCheck = false;
 
           postInstall = ''
-            install -Dm644 packaging/linux/streamtube.desktop $out/share/applications/streamtube.desktop
-            install -Dm644 packaging/linux/io.github.avaneesh_inamdar.StreamTube.metainfo.xml $out/share/metainfo/io.github.avaneesh_inamdar.StreamTube.metainfo.xml
+            install -Dm644 packaging/linux/btube.desktop $out/share/applications/btube.desktop
+            install -Dm644 packaging/linux/io.github.bilnapi.BTube.metainfo.xml $out/share/metainfo/io.github.bilnapi.BTube.metainfo.xml
 
             if [ -f assets/logo.png ]; then
-              install -Dm644 assets/logo.png $out/share/icons/hicolor/256x256/apps/streamtube.png
+              install -Dm644 assets/logo.png $out/share/icons/hicolor/256x256/apps/btube.png
             fi
             if [ -f assets/logo.svg ]; then
-              install -Dm644 assets/logo.svg $out/share/icons/hicolor/scalable/apps/streamtube.svg
+              install -Dm644 assets/logo.svg $out/share/icons/hicolor/scalable/apps/btube.svg
             fi
 
-            wrapProgram $out/bin/streamtube \
+            wrapProgram $out/bin/btube \
               --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath runtimeLibs}" \
               --prefix PATH : "${pkgs.lib.makeBinPath [ pkgs.yt-dlp pkgs.ffmpeg-headless ]}" \
               --set FONTCONFIG_FILE "${pkgs.makeFontsConf { fontDirectories = [ pkgs.noto-fonts ]; }}"
@@ -86,10 +86,10 @@
 
           meta = with pkgs.lib; {
             description = manifest.description;
-            homepage = "https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop";
+            homepage = "https://github.com/bilnapi/BilTube";
             license = licenses.mit;
             platforms = platforms.linux;
-            mainProgram = "streamtube";
+            mainProgram = "btube";
           };
         };
 

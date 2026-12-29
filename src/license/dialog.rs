@@ -22,12 +22,12 @@ fn OpenClipboard(h:H)->i32;fn EmptyClipboard()->i32;fn SetClipboardData(fmt:u32,
 #[link(name="gdi32")]unsafe extern "system"{fn GetStockObject(id:i32)->H;}
 struct Ui{code:String,key:H,allow:bool,success:bool,manage:bool}
 thread_local!{static UI:RefCell<Option<Ui>>=const{RefCell::new(None)};}
-fn message(h:H,s:&str){unsafe{MessageBoxW(h,wide(s).as_ptr(),wide("BilTube").as_ptr(),0x40);}}
+fn message(h:H,s:&str){unsafe{MessageBoxW(h,wide(s).as_ptr(),wide("BTube").as_ptr(),0x40);}}
 fn copy(h:H,s:&str)->bool{unsafe{let w=wide(s);if OpenClipboard(h)==0{return false;}let mut ok=false;if EmptyClipboard()!=0{let mem=GlobalAlloc(2,w.len()*2);if !mem.is_null(){let p=GlobalLock(mem);if !p.is_null(){ptr::copy_nonoverlapping(w.as_ptr(),p.cast(),w.len());GlobalUnlock(mem);if !SetClipboardData(13,mem).is_null(){ok=true;}}if !ok{GlobalFree(mem);}}}CloseClipboard();ok}}
 unsafe extern "system" fn proc(h:H,msg:u32,w:U,l:L)->L{unsafe{match msg{
  WM_COMMAND=>{let id=(w&0xffff) as u16;match id{
  COPY=>{let c=UI.with(|v|v.borrow().as_ref().unwrap().code.clone());if copy(h,&c){message(h,"Đã sao chép mã máy.");}else{message(h,"Không thể sao chép. Hãy bôi đen mã máy rồi nhấn Ctrl+C.");}0},
- ACT=>{let key=UI.with(|v|v.borrow().as_ref().unwrap().key);let mut text=[0u16;1024];let n=GetWindowTextW(key,text.as_mut_ptr(),1024);let k=String::from_utf16_lossy(&text[..n.max(0) as usize]);if super::activate(&k){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);message(h,"Kích hoạt thành công! BilTube dùng vĩnh viễn trên máy này.");DestroyWindow(h);}else{message(h,"Không thể xác thực key. Kiểm tra mã máy, kết nối Internet và thử lại.");}0},
+ ACT=>{let key=UI.with(|v|v.borrow().as_ref().unwrap().key);let mut text=[0u16;1024];let n=GetWindowTextW(key,text.as_mut_ptr(),1024);let k=String::from_utf16_lossy(&text[..n.max(0) as usize]);if super::activate(&k){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);message(h,"Kích hoạt thành công! BTube dùng vĩnh viễn trên máy này.");DestroyWindow(h);}else{message(h,"Không thể xác thực key. Kiểm tra mã máy, kết nối Internet và thử lại.");}0},
  CONT=>{if super::retry_status().allowed(){UI.with(|v|v.borrow_mut().as_mut().unwrap().success=true);DestroyWindow(h);}else{message(h,"Chưa xác thực được bản quyền. Kiểm tra Internet hoặc nhập key VIP.");}0},
  BUY=>{let code=UI.with(|v|v.borrow().as_ref().map(|s|s.code.clone()));if let Some(code)=code{show_payment(h,&code);}0},
  EXIT=>{DestroyWindow(h);0},_=>DefWindowProcW(h,msg,w,l)}},
@@ -35,9 +35,9 @@ unsafe extern "system" fn proc(h:H,msg:u32,w:U,l:L)->L{unsafe{match msg{
 unsafe fn control(parent:H,class:&str,title:&str,style:u32,x:i32,y:i32,w:i32,h:i32,id:u16)->H{unsafe{let c=CreateWindowExW(0,wide(class).as_ptr(),wide(title).as_ptr(),WS_CHILD|WS_VISIBLE|style,x,y,w,h,parent,id as usize as H,GetModuleHandleW(ptr::null()),ptr::null_mut());if !c.is_null(){SendMessageW(c,WM_SETFONT,GetStockObject(17) as usize,1);}c}}
 pub fn show(status:Status,manage:bool)->bool{unsafe{
  let code=super::code().unwrap_or_else(||"Không lấy được mã máy".into());let allow=status.allowed();UI.with(|v|*v.borrow_mut()=Some(Ui{code:code.clone(),key:ptr::null_mut(),allow,success:false,manage}));
- let cls=wide("BilTubeLicenseDialogV2");let inst=GetModuleHandleW(ptr::null());let c=WndClass{style:3,proc:Some(proc),cls_extra:0,wnd_extra:0,instance:inst,icon:LoadIconW(inst,1usize as *const u16),cursor:LoadCursorW(ptr::null_mut(),32512usize as *const u16),background:16usize as H,menu:ptr::null(),class:cls.as_ptr()};RegisterClassW(&c);
- let (w,h)=(560,336);let window=CreateWindowExW(0,cls.as_ptr(),wide("BilTube - Bản quyền").as_ptr(),0x00ca0000,(GetSystemMetrics(0)-w)/2,(GetSystemMetrics(1)-h)/2,w,h,ptr::null_mut(),ptr::null_mut(),inst,ptr::null_mut());if window.is_null(){return false;}
- control(window,"STATIC","BilTube • BẢN QUYỀN",0,24,18,500,22,0);
+ let cls=wide("BTubeLicenseDialogV2");let inst=GetModuleHandleW(ptr::null());let c=WndClass{style:3,proc:Some(proc),cls_extra:0,wnd_extra:0,instance:inst,icon:LoadIconW(inst,1usize as *const u16),cursor:LoadCursorW(ptr::null_mut(),32512usize as *const u16),background:16usize as H,menu:ptr::null(),class:cls.as_ptr()};RegisterClassW(&c);
+ let (w,h)=(560,336);let window=CreateWindowExW(0,cls.as_ptr(),wide("BTube - Bản quyền").as_ptr(),0x00ca0000,(GetSystemMetrics(0)-w)/2,(GetSystemMetrics(1)-h)/2,w,h,ptr::null_mut(),ptr::null_mut(),inst,ptr::null_mut());if window.is_null(){return false;}
+ control(window,"STATIC","BTube • BẢN QUYỀN",0,24,18,500,22,0);
  control(window,"STATIC",&status.label(),0,24,46,500,22,0);
  control(window,"STATIC","Mã máy (gửi cho Tuấn Bil để nhận key vĩnh viễn):",0,24,78,500,20,0);
  control(window,"EDIT",&code,WS_TABSTOP|WS_BORDER|ES_READONLY|ES_AUTOHSCROLL,24,103,355,28,0);
@@ -108,11 +108,11 @@ fn show_payment(parent:H,machine:&str){unsafe{
     let Ok(qr)=qrcode::QrCode::new(payload.as_bytes())else{message(parent,"Không tạo được mã QR. Thử lại.");return;};
     let Ok(zalo_qr)=qrcode::QrCode::new(crate::zalo_support::GROUP_URL.as_bytes())else{message(parent,"Không tạo được mã QR nhóm Zalo.");return;};
     PAYMENT.with(|v|*v.borrow_mut()=Some(PaymentUi{reference:reference.clone(),qr,zalo_qr,done:false}));
-    let cls=wide("BilTubeVipPaymentV2");let inst=GetModuleHandleW(ptr::null());
+    let cls=wide("BTubeVipPaymentV2");let inst=GetModuleHandleW(ptr::null());
     let c=WndClass{style:3,proc:Some(payment_proc),cls_extra:0,wnd_extra:0,instance:inst,icon:LoadIconW(inst,1usize as *const u16),cursor:LoadCursorW(ptr::null_mut(),32512usize as *const u16),background:16usize as H,menu:ptr::null(),class:cls.as_ptr()};
     RegisterClassW(&c);
     let (w,h)=(840,536);
-    let window=CreateWindowExW(0,cls.as_ptr(),wide("BilTube - Mua VIP").as_ptr(),0x00c80000,(GetSystemMetrics(0)-w)/2,(GetSystemMetrics(1)-h)/2,w,h,parent,ptr::null_mut(),inst,ptr::null_mut());
+    let window=CreateWindowExW(0,cls.as_ptr(),wide("BTube - Mua VIP").as_ptr(),0x00c80000,(GetSystemMetrics(0)-w)/2,(GetSystemMetrics(1)-h)/2,w,h,parent,ptr::null_mut(),inst,ptr::null_mut());
     if window.is_null(){PAYMENT.with(|v|{v.borrow_mut().take();});message(parent,"Không mở được cửa sổ VietQR.");return;}
     control(window,"STATIC","QR CHUYỂN KHOẢN • VIP 200.000đ",1,12,10,400,24,0);
     control(window,"STATIC",&format!("MB Bank • {}",super::payment::ACCOUNT_NAME),1,12,34,400,20,0);
@@ -122,7 +122,7 @@ fn show_payment(parent:H,machine:&str){unsafe{
     let copy_btn=control(window,"BUTTON","Sao chép",WS_TABSTOP,309,382,99,30,PAY_COPY);
     control(window,"STATIC","Quét QR, kiểm tra đúng tên người nhận và số tiền.",1,12,419,400,20,0);
     control(window,"STATIC","Sau chuyển khoản, liên hệ Tuấn Bil để nhận key.",1,12,441,400,20,0);
-    control(window,"STATIC","QR NHÓM ZALO • BILTUBE HỖ TRỢ",1,420,10,392,24,0);
+    control(window,"STATIC","QR NHÓM ZALO • BTUBE HỖ TRỢ",1,420,10,392,24,0);
     control(window,"STATIC","Quét bằng Zalo để tham gia nhóm",1,420,34,392,20,0);
     control(window,"STATIC","Hỗ trợ sử dụng và nhận key VIP",1,420,54,392,20,0);
     control(window,"STATIC","Link nhóm Zalo:",0,428,363,380,20,0);

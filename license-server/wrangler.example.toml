@@ -4,7 +4,7 @@ compatibility_date = "2026-12-28"
 
 [vars]
 VIP_PUBLIC_KEY = "REPLACE_WITH_EXISTING_VIP_PUBLIC_KEY"
-APP_SHA256 = "REPLACE_WITH_SHA256_OF_BilTubeAurora.exe"
+APP_SHA256 = "REPLACE_WITH_SHA256_OF_BTube.exe"
 
 [[d1_databases]]
 binding = "DB"

@@ -8,24 +8,25 @@ Var UpdateMode
 Var UpdatePid
 Var UsageChoice
 Var UsageCheckbox
-Name "BilTube"
+Var ProfileDir
+Name "BTube"
 OutFile "${OUTPUT_EXE}"
-InstallDir "$LOCALAPPDATA\Programs\BilTube Aurora Preview"
+InstallDir "$LOCALAPPDATA\Programs\BTube"
 InstallDirRegKey HKCU "Software\BilTubeAuroraPreview" "InstallDir"
 RequestExecutionLevel user
 SetCompressor zlib
-VIProductVersion "1.2.19.0"
-VIAddVersionKey "ProductName" "BilTube"
-VIAddVersionKey "FileDescription" "BilTube Setup"
-VIAddVersionKey "FileVersion" "1.2.19"
-VIAddVersionKey "LegalCopyright" "BilTube | Stream Tube (MIT): Avaneesh Inamdar"
-VIAddVersionKey "CompanyName" "BilTube"
-!define MUI_ICON "..\assets\streamtube.ico"
-!define MUI_UNICON "..\assets\streamtube.ico"
+VIProductVersion "1.2.20.0"
+VIAddVersionKey "ProductName" "BTube"
+VIAddVersionKey "FileDescription" "BTube Setup"
+VIAddVersionKey "FileVersion" "1.2.20"
+VIAddVersionKey "LegalCopyright" "BTube | Stream Tube (MIT): Avaneesh Inamdar"
+VIAddVersionKey "CompanyName" "BTube"
+!define MUI_ICON "..\assets\btube.ico"
+!define MUI_UNICON "..\assets\btube.ico"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "BilTube"
-!define MUI_WELCOMEPAGE_TEXT "BilTube cho Windows 10/11 x64. Thoát hẳn BilTube đang mở trước khi cài. Bản nâng cấp giữ dữ liệu và cài đặt; shortcut ngoài Desktop có tên BilTube."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\BilTubeAurora.exe"
+!define MUI_WELCOMEPAGE_TITLE "BTube"
+!define MUI_WELCOMEPAGE_TEXT "BTube cho Windows 10/11 x64. Thoát hẳn BTube đang mở trước khi cài. Bản nâng cấp giữ dữ liệu và cài đặt; shortcut ngoài Desktop có tên BTube."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\BTube.exe"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 Page custom UsageConsentPage UsageConsentLeave
@@ -42,7 +43,9 @@ Function .onInit
   ${GetOptions} $R0 "/BILTUBEUPDATE=" $UpdateMode
   ${If} $UpdateMode == "1"
     ${GetOptions} $R0 "/BILTUBEUPDATEPID=" $UpdatePid
+    IfFileExists "$INSTDIR\BTube.exe" UpdateExeFound
     IfFileExists "$INSTDIR\BilTubeAurora.exe" 0 UpdateInvalid
+    UpdateExeFound:
     IfFileExists "$INSTDIR\Uninstall.exe" 0 UpdateInvalid
     IfFileExists "$INSTDIR\libmpv-2.dll" 0 UpdateInvalid
     ; The running copy quits itself; do not forcibly terminate it.
@@ -65,8 +68,13 @@ Function .onInit
   ${EndIf}
   SetShellVarContext current
   StrCpy $UsageChoice "no"
+  StrCpy $ProfileDir "$APPDATA\BTube"
+  IfFileExists "$APPDATA\BTube\." ProfileDirReady
+  IfFileExists "$APPDATA\BilTube Ember Preview\." 0 ProfileDirReady
+  StrCpy $ProfileDir "$APPDATA\BilTube Ember Preview"
+  ProfileDirReady:
   ClearErrors
-  FileOpen $0 "$APPDATA\BilTube Ember Preview\usage-consent.txt" r
+  FileOpen $0 "$ProfileDir\usage-consent.txt" r
   ${IfNot} ${Errors}
     FileRead $0 $1
     FileClose $0
@@ -85,13 +93,13 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 Function UsageConsentPage
-  !insertmacro MUI_HEADER_TEXT "Thống kê sử dụng" "Tùy chọn, không ảnh hưởng việc sử dụng BilTube"
+  !insertmacro MUI_HEADER_TEXT "Thống kê sử dụng" "Tùy chọn, không ảnh hưởng việc sử dụng BTube"
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
     Abort
   ${EndIf}
-  ${NSD_CreateLabel} 0 0 100% 60u "BilTube có thể gửi mã cài đặt ngẫu nhiên, phiên bản, lượt mở và tín hiệu hoạt động định kỳ để Tuấn Bil biết mức độ sử dụng. Không gửi tài khoản YouTube, tên máy hay lịch sử xem. BilTube không lưu địa chỉ IP trong cơ sở dữ liệu thống kê."
+  ${NSD_CreateLabel} 0 0 100% 60u "BTube có thể gửi mã cài đặt ngẫu nhiên, phiên bản, lượt mở và tín hiệu hoạt động định kỳ để Tuấn Bil biết mức độ sử dụng. Không gửi tài khoản YouTube, tên máy hay lịch sử xem. BTube không lưu địa chỉ IP trong cơ sở dữ liệu thống kê."
   Pop $0
   ${NSD_CreateCheckbox} 0 66u 100% 14u "Đồng ý gửi thống kê sử dụng ẩn danh"
   Pop $UsageCheckbox
@@ -109,12 +117,12 @@ Function UsageConsentLeave
     StrCpy $UsageChoice "yes"
   ${EndIf}
 FunctionEnd
-Section "BilTube"
+Section "BTube"
   SetShellVarContext current
   SetOutPath "$INSTDIR"
   ClearErrors
-  File "${STAGE_DIR}\BilTubeAurora.exe"
-  File "${STAGE_DIR}\BilTubeAurora.ico"
+  File "${STAGE_DIR}\BTube.exe"
+  File "${STAGE_DIR}\BTube.ico"
   File "${STAGE_DIR}\libmpv-2.dll"
   File "${STAGE_DIR}\DOC_TRUOC.txt"
   File "${STAGE_DIR}\LICENSE.txt"
@@ -127,33 +135,54 @@ Section "BilTube"
   File "${STAGE_DIR}\vulkan\LICENSE.txt"
   SetOutPath "$INSTDIR"
   IfErrors 0 +3
-    MessageBox MB_OK|MB_ICONSTOP "Không thể chép đủ tệp. Thoát hẳn BilTube rồi thử lại." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "Không thể chép đủ tệp. Thoát hẳn BTube rồi thử lại." /SD IDOK
     Abort
+  ; Old updater waits for its process. For manual installs, require the old app closed.
+  IfFileExists "$INSTDIR\BilTubeAurora.exe" 0 LegacyExeGone
+  ClearErrors
+  Delete "$INSTDIR\BilTubeAurora.exe"
+  IfFileExists "$INSTDIR\BilTubeAurora.exe" 0 LegacyExeGone
+  MessageBox MB_OK|MB_ICONSTOP "Hãy thoát hẳn ứng dụng cũ rồi chạy lại bộ cài BTube." /SD IDOK
+  SetErrorLevel 2
+  Abort
+  LegacyExeGone:
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   ClearErrors
-  CreateShortcut "$DESKTOP\BilTube.lnk" "$INSTDIR\BilTubeAurora.exe" "" "$INSTDIR\BilTubeAurora.ico"
+  CreateShortcut "$DESKTOP\BTube.lnk" "$INSTDIR\BTube.exe" "" "$INSTDIR\BTube.ico"
   IfErrors 0 +3
-    MessageBox MB_OK|MB_ICONSTOP "Không thể tạo shortcut BilTube trên Desktop." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "Không thể tạo shortcut BTube trên Desktop." /SD IDOK
     Abort
+  Delete "$DESKTOP\BilTube.lnk"
+  Delete "$SMPROGRAMS\BilTube.lnk"
   Delete "$DESKTOP\BilTube Aurora Preview.lnk"
   Delete "$SMPROGRAMS\BilTube Aurora Preview.lnk"
-  CreateShortcut "$SMPROGRAMS\BilTube.lnk" "$INSTDIR\BilTubeAurora.exe" "" "$INSTDIR\BilTubeAurora.ico"
+  Delete "$INSTDIR\BilTubeAurora.ico"
+  CreateShortcut "$SMPROGRAMS\BTube.lnk" "$INSTDIR\BTube.exe" "" "$INSTDIR\BTube.ico"
   WriteRegStr HKCU "Software\BilTubeAuroraPreview" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayName" "BilTube"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.19"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayName" "BTube"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.20"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayIcon" "$INSTDIR\BilTubeAurora.exe,0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayIcon" "$INSTDIR\BTube.exe,0"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "NoRepair" 1
+  ; Register new scheme and keep existing BilTube browser links working.
+  WriteRegStr HKCU "Software\Classes\btube" "" "URL:BTube"
+  WriteRegStr HKCU "Software\Classes\btube" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\btube\DefaultIcon" "" "$INSTDIR\BTube.exe,0"
+  WriteRegStr HKCU "Software\Classes\btube\shell\open\command" "" '"$INSTDIR\BTube.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\biltube" "" "URL:BTube"
+  WriteRegStr HKCU "Software\Classes\biltube" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\biltube\DefaultIcon" "" "$INSTDIR\BTube.exe,0"
+  WriteRegStr HKCU "Software\Classes\biltube\shell\open\command" "" '"$INSTDIR\BTube.exe" "%1"'
   ; Silent upgrades must never make a new consent decision.
   IfSilent UsageConsentDone
   ${If} $UpdateMode == "1"
     Goto UsageConsentDone
   ${EndIf}
   ClearErrors
-  CreateDirectory "$APPDATA\BilTube Ember Preview"
+  CreateDirectory "$ProfileDir"
   IfErrors UsageConsentError
-  FileOpen $0 "$APPDATA\BilTube Ember Preview\usage-consent.txt" w
+  FileOpen $0 "$ProfileDir\usage-consent.txt" w
   IfErrors UsageConsentError
   FileWrite $0 "$UsageChoice"
   FileClose $0
@@ -164,17 +193,17 @@ Section "BilTube"
 SectionEnd
 Function .onInstSuccess
   ${If} $UpdateMode == "1"
-    Exec '"$INSTDIR\BilTubeAurora.exe"'
+    Exec '"$INSTDIR\BTube.exe"'
   ${EndIf}
 FunctionEnd
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$DESKTOP\BilTube.lnk"
+  Delete "$DESKTOP\BTube.lnk"
   Delete "$DESKTOP\BilTube Aurora Preview.lnk"
   Delete "$SMPROGRAMS\BilTube Aurora Preview.lnk"
-  Delete "$SMPROGRAMS\BilTube.lnk"
-  Delete "$INSTDIR\BilTubeAurora.exe"
-  Delete "$INSTDIR\BilTubeAurora.ico"
+  Delete "$SMPROGRAMS\BTube.lnk"
+  Delete "$INSTDIR\BTube.exe"
+  Delete "$INSTDIR\BTube.ico"
   Delete "$INSTDIR\libmpv-2.dll"
   Delete "$INSTDIR\DOC_TRUOC.txt"
   Delete "$INSTDIR\LICENSE.txt"
@@ -189,4 +218,6 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview"
   DeleteRegKey HKCU "Software\BilTubeAuroraPreview"
+  DeleteRegKey HKCU "Software\Classes\btube"
+  DeleteRegKey HKCU "Software\Classes\biltube"
 SectionEnd

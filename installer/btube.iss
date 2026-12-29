@@ -1,13 +1,13 @@
-﻿; LEGACY alternative installer, NOT compatible with the BilTube Aurora auto-update channel. Use BUILD_BILTUBE.cmd / NSIS for official releases.
-; Stream Tube installer (Inno Setup 6)
-; Build:  ISCC.exe /DAppVersion=1.2.14 installer\streamtube.iss
+﻿; LEGACY alternative installer, NOT compatible with the BTube Aurora auto-update channel. Use BUILD_BTUBE.cmd / NSIS for official releases.
+; BTube installer (Inno Setup 6)
+; Build:  ISCC.exe /DAppVersion=1.2.20 installer\btube.iss
 ; Needs a release build in target\release and libmpv-2.dll in third_party\mpv.
 
 #ifndef AppVersion
-  #define AppVersion "1.2.14"
+  #define AppVersion "1.2.20"
 #endif
-#define AppName "BilTube"
-#define AppExe "streamtube.exe"
+#define AppName "BTube"
+#define AppExe "btube.exe"
 #define Root ".."
 
 [Setup]
@@ -15,18 +15,18 @@ AppId={{AB103B28-D843-4436-A124-03EE587F520A}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=BilTube (based on Stream Tube by Avaneesh Inamdar)
-AppPublisherURL=https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop
-AppSupportURL=https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/issues
+AppPublisher=BTube (based on Stream Tube by Avaneesh Inamdar)
+AppPublisherURL=https://github.com/bilnapi/BilTube
+AppSupportURL=https://github.com/bilnapi/BilTube/issues
 ; per-user install: no admin prompt, and the in-app updater can replace files
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\BilTube Aurora Preview
+DefaultDirName={localappdata}\Programs\BTube
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 OutputDir={#Root}\dist
-OutputBaseFilename=BilTube_Aurora-{#AppVersion}-setup
-SetupIconFile={#Root}\assets\streamtube.ico
+OutputBaseFilename=BTube-{#AppVersion}-setup
+SetupIconFile={#Root}\assets\btube.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 Uninstallable=not IsPortableUpdate
@@ -59,13 +59,13 @@ Source: "{#Root}\README.md"; DestDir: "{app}"; Flags: ignoreversion; Check: IsPo
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Check: not IsPortableUpdate
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"; Check: not IsPortableUpdate
-Name: "{userdesktop}\BilTube"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; Check: not IsPortableUpdate
+Name: "{userdesktop}\BTube"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; Check: not IsPortableUpdate
 
 [InstallDelete]
-Type: files; Name: "{userdesktop}\BilTube Aurora Preview.lnk"; Tasks: desktopicon; Check: not IsPortableUpdate
+Type: files; Name: "{userdesktop}\BTube.lnk"; Tasks: desktopicon; Check: not IsPortableUpdate
 
 [Registry]
-; biltube:// links open the app
+; btube:// links open the app
 
 [Run]
 ; also runs after a silent in-app update, so the app comes back by itself
@@ -92,7 +92,7 @@ var
   PreviousChoice: AnsiString;
 begin
   UsagePage := CreateInputOptionPage(wpSelectDir,
-    'Thống kê sử dụng', 'Tùy chọn, không ảnh hưởng việc dùng BilTube',
+    'Thống kê sử dụng', 'Tùy chọn, không ảnh hưởng việc dùng BTube',
     'Chỉ gửi mã cài đặt ngẫu nhiên, phiên bản, lượt mở và tín hiệu hoạt động. Không gửi tài khoản, tên máy hay lịch sử xem. Không lưu IP trong cơ sở dữ liệu thống kê. Có thể tắt ở Cài đặt > Quyền riêng tư; số liệu đã gửi vẫn được lưu.',
     False, False);
   UsagePage.Add('Đồng ý gửi thống kê sử dụng ẩn danh');
@@ -133,6 +133,6 @@ begin
   if (ExpandConstant('{param:DIR|}') = '') or
      not FileExists(AppDir + '{#AppExe}') or
      not FileExists(AppDir + 'libmpv-2.dll') or
-     (not FileExists(AppDir + 'streamtube.portable') and not FileExists(AppDir + 'README.md')) then
-    Result := 'Select the folder containing BilTube.';
+     (not FileExists(AppDir + 'btube.portable') and not FileExists(AppDir + 'README.md')) then
+    Result := 'Select the folder containing BTube.';
 end;

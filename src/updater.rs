@@ -1,4 +1,4 @@
-//! In-app updates from official, stable BilTube GitHub releases.
+//! In-app updates from official, stable BTube GitHub releases.
 use crate::api::http;
 use crate::i18n::tf;
 use crate::store;
@@ -52,7 +52,7 @@ pub(crate) fn file_sha256(path: &std::path::Path) -> Result<String> {
 
 /// The newest published release, if it is newer than this build.
 pub fn check() -> Result<Option<Release>> {
-    let data=http::get_json(crate::update_feed::API).context("Không kết nối được GitHub BilTube")?;
+    let data=http::get_json(crate::update_feed::API).context("Không kết nối được GitHub BTube")?;
     if !data.is_array() { anyhow::bail!("GitHub không trả về danh sách phiên bản hợp lệ"); }
     Ok(crate::update_feed::select_release(&data,current_version()))
 }
@@ -96,7 +96,7 @@ pub fn check_now(manual: bool, cx: &mut App) {
             Ok(None) => {
                 set_status(Status::UpToDate, cx);
                 if manual {
-                    toast(cx, format!("BilTube {} đã là bản mới nhất", current_version()));
+                    toast(cx, format!("BTube {} đã là bản mới nhất", current_version()));
                 }
             }
             Err(e) => {
@@ -208,7 +208,7 @@ fn install_inner(cx: &mut App, automatic: bool) {
                     let rel2=rel.clone();
                     cx.update(|cx| {
                         set_status(Status::Ready(rel2),cx);
-                        toast(cx,"Đã tải bản cập nhật BilTube. Sẽ tự cài khi không còn phát hoặc tải video.");
+                        toast(cx,"Đã tải bản cập nhật BTube. Sẽ tự cài khi không còn phát hoặc tải video.");
                     });
                     loop {
                         let decision=cx.update(|cx| {
@@ -245,7 +245,7 @@ fn installed_dir()->Option<std::path::PathBuf> {
     if !cfg!(windows) {return None;}
     let exe=std::env::current_exe().ok()?;
     let dir=exe.parent()?;
-    if !exe.file_name()?.to_str()?.eq_ignore_ascii_case("BilTubeAurora.exe") || !dir.join("Uninstall.exe").is_file() || !dir.join("libmpv-2.dll").is_file(){return None;}
+    if !exe.file_name()?.to_str()?.eq_ignore_ascii_case("BTube.exe") || !dir.join("Uninstall.exe").is_file() || !dir.join("libmpv-2.dll").is_file(){return None;}
     Some(dir.to_path_buf())
 }
 fn installer_command(path: &std::path::Path, dir: &std::path::Path) -> std::process::Command {
@@ -260,7 +260,7 @@ fn installer_command(path: &std::path::Path, dir: &std::path::Path) -> std::proc
 }
 
 fn run_installer(path: &std::path::Path, rel: Release, cx: &mut App) {
-    let Some(dir)=installed_dir() else {set_status(Status::Error("Không tìm thấy bộ cài BilTube chính thức".into()),cx);return;};
+    let Some(dir)=installed_dir() else {set_status(Status::Error("Không tìm thấy bộ cài BTube chính thức".into()),cx);return;};
     // Persist all tabs and history before handover.
     for player in crate::player::controller::tab_players(cx) {
         player.update(cx,|p,_|p.save_progress(true));

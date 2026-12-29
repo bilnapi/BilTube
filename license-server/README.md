@@ -1,4 +1,7 @@
-# BilTube 1.2.17 — bảo vệ bản quyền online (bản thử nghiệm)
+# BTube — bản quyền online (tương thích BilTube)
+
+Giữ nguyên Worker, D1, namespace ký, khóa và thư mục khóa cũ. Builder nhận tên biến BTUBE mới hoặc tên BILTUBE cũ.
+
 
 Nhánh thử nghiệm được xây từ mã nguồn 1.2.14 trên GitHub và khôi phục trải nghiệm của 1.2.16 (tự vào dùng thử, bộ đếm HH:MM:SS, nhãn VIP). Chưa phải bản phát hành. Không đổi khóa xác thực VIP Ed25519 gốc.
 
@@ -17,7 +20,7 @@ Cần tài khoản Cloudflare, Node.js và môi trường build BilTube Windows 
 Tại thư mục gốc repo:
 1. Chạy: node license-server/generate-lease-key.mjs
    - Nó tạo cặp key cấp chứng nhận online mới bên ngoài repo, trong thư mục người dùng .biltube-license.
-   - Ghi lại hai giá trị công khai VIP_PUBLIC_KEY và BILTUBE_LEASE_PUBLIC_KEY. Không chạy lại để ghi đè key đã dùng; sao lưu khóa bí mật an toàn.
+   - Ghi lại hai giá trị công khai VIP_PUBLIC_KEY và BTUBE_LEASE_PUBLIC_KEY. Không chạy lại để ghi đè key đã dùng; sao lưu khóa bí mật an toàn.
 2. Vào thư mục license-server, đăng nhập và tạo D1:
    - cd license-server
    - npx wrangler login
@@ -29,12 +32,12 @@ Tại thư mục gốc repo:
    - Get-Content -Raw "$HOME\.biltube-license\lease-signing-private.txt" | npx wrangler secret put LEASE_PRIVATE_KEY
    - Ghi lại URL HTTPS Worker được Cloudflare cấp. Cấu hình rate limit phù hợp trước khi mở public; bật sao lưu D1, không xóa dữ liệu entitlement khi update Worker.
 3. Quay về thư mục repo, khai báo:
-   - $env:BILTUBE_LICENSE_URL = "https://<worker-cua-Bil>/v1/check"
-   - $env:BILTUBE_LEASE_PUBLIC_KEY = "<gia-tri-cong-khai-o-buoc-1>"
+   - $env:BTUBE_LICENSE_URL = "https://<worker-cua-Bil>/v1/check"
+   - $env:BTUBE_LEASE_PUBLIC_KEY = "<gia-tri-cong-khai-o-buoc-1>"
    - Bổ sung 2 DLL đúng SHA-256 như third_party/RUNTIME.md.
-   - cmd /c BUILD_BILTUBE.cmd
+   - cmd /c BUILD_BTUBE.cmd
 4. Sau khi build thành công, lấy SHA-256 của EXE thực tế (KHÔNG phải file Setup.exe):
-   - (Get-FileHash .\dist\stage-biltube\BilTubeAurora.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+   - (Get-FileHash .\dist\stage-biltube\BTube.exe -Algorithm SHA256).Hash.ToLowerInvariant()
    - Sửa APP_SHA256 trong license-server/wrangler.toml thành giá trị này. Có thể thêm các EXE build chính thức khác, phân cách dấu phẩy. Nếu ký Authenticode, lấy hash sau ký, đảm bảo installer đóng gói đúng byte đã duyệt.
    - cd license-server; npx wrangler deploy
 5. Kiểm thử thực tế trên Windows trước khi tạo Release v1.2.17. Không đổi main hoặc Latest khi chưa xác nhận. Worker phải chạy và duyệt đúng hash trước khi đưa installer lên Release.

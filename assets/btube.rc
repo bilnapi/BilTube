@@ -1,0 +1,37 @@
+1 ICON "btube.ico"
+// the icon in each accent colour (src/ui/app_icon.rs ACCENTS order)
+101 ICON "accent/ff0033.ico"
+102 ICON "accent/f0307e.ico"
+103 ICON "accent/8b50ef.ico"
+104 ICON "accent/3ea6ff.ico"
+105 ICON "accent/00bfa5.ico"
+106 ICON "accent/2ba640.ico"
+107 ICON "accent/ffa000.ico"
+
+1 VERSIONINFO
+FILEVERSION 1,2,20,0
+PRODUCTVERSION 1,2,20,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "BTube\0"
+            VALUE "FileDescription", "BTube\0"
+            VALUE "FileVersion", "1.2.20\0"
+            VALUE "InternalName", "BTube\0"
+            VALUE "OriginalFilename", "BTube.exe\0"
+            VALUE "ProductName", "BTube\0"
+            VALUE "ProductVersion", "1.2.20\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

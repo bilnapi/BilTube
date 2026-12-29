@@ -39,11 +39,11 @@ fn decode_with_key(machine:&str, expected_hash:&str, token:&str, pubkey:&[u8])->
     Some(lease)
 }
 pub fn verify(machine:&str,token:&str)->Option<Lease>{
-    let pubkey=URL_SAFE_NO_PAD.decode(option_env!("BILTUBE_LEASE_PUBLIC_KEY")?).ok()?;
+    let pubkey=URL_SAFE_NO_PAD.decode(option_env!("BTUBE_LEASE_PUBLIC_KEY").filter(|s| !s.is_empty()).or(option_env!("BILTUBE_LEASE_PUBLIC_KEY"))?).ok()?;
     decode_with_key(machine,app_hash()?,token,&pubkey)
 }
 pub fn request(machine:&str,key:&str,trial_start:u64,now:u64)->Option<String>{
-    let url=option_env!("BILTUBE_LICENSE_URL")?;
+    let url=option_env!("BTUBE_LICENSE_URL").filter(|s| !s.is_empty()).or(option_env!("BILTUBE_LICENSE_URL"))?;
     if !url.starts_with("https://") || !url.ends_with("/v1/check") {return None;}
     let mut bytes=[0u8;16];SystemRandom::new().fill(&mut bytes).ok()?;
     let nonce=URL_SAFE_NO_PAD.encode(bytes);

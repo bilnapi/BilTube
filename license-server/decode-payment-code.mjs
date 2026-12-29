@@ -1,4 +1,4 @@
-// BilTube owner helper. Does not create or read any license signing key.
+// BTube owner helper. Does not create or read any license signing key.
 import {createInterface} from 'node:readline/promises';
 import {stdin, stdout} from 'node:process';
 import {pathToFileURL} from 'node:url';

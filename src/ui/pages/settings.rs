@@ -194,7 +194,7 @@ impl SettingsPage {
 fn after_change(id: &str, window: &mut Window, cx: &mut App) {
     if id == "app-language" {
         crate::i18n::apply_component_locale();
-        window.set_window_title(&format!("{} - BilTube", t("Settings")));
+        window.set_window_title(&format!("{} - BTube", t("Settings")));
     } else {
         apply_theme(Some(window), cx);
         crate::player::controller::apply_settings(cx);
@@ -651,7 +651,7 @@ impl SettingsPage {
                     div()
                         .text_sm()
                         .text_color(p.text)
-                        .child(t("These are built into BilTube, so they work without YouTube Premium and without signing in.")),
+                        .child(t("These are built into BTube, so they work without YouTube Premium and without signing in.")),
                 )
         });
         card(cx)
@@ -659,7 +659,7 @@ impl SettingsPage {
             .child(row("Background play", "Keep playing when the window is minimized (off: pause, resume on restore)", switch("bgp", s.background_play, |s, v| s.background_play = v, cx), cx))
             .child(row(
                 "Independent tab playback",
-                "Play up to three tabs at once. Restart BilTube to apply.",
+                "Play up to three tabs at once. Restart BTube to apply.",
                 switch("independent-tab-playback", s.independent_tab_playback, |s, v| s.independent_tab_playback = v, cx),
                 cx,
             ))
@@ -868,7 +868,7 @@ impl SettingsPage {
             ))
             .when(cfg!(windows), |card| card.child(row(
                 "Minimize to tray",
-                "Keep BilTube open in the Windows notification area when you minimize or close it",
+                "Keep BTube open in the Windows notification area when you minimize or close it",
                 switch("minimize-to-tray", s.minimize_to_tray, |s, v| s.minimize_to_tray = v, cx),
                 cx,
             )))
@@ -1307,7 +1307,7 @@ impl SettingsPage {
         let s = store::settings_snapshot();
         let enabled = crate::telemetry::enabled();
         card(cx)
-            .child(row_text("Thống kê sử dụng (tùy chọn)", "Gửi mã cài đặt ngẫu nhiên, phiên bản và lượt mở app cho Bil. Không gửi tài khoản, tên máy hay nội dung xem. BilTube không lưu địa chỉ IP trong cơ sở dữ liệu thống kê. Tắt bất cứ lúc nào tại đây; số liệu đã gửi vẫn được lưu.", pill("telemetry-choice", Some("shield-check"), if enabled { "Đang bật · Tắt" } else { "Đang tắt · Bật" }, cx).on_click(move |_, _, cx| {
+            .child(row_text("Thống kê sử dụng (tùy chọn)", "Gửi mã cài đặt ngẫu nhiên, phiên bản và lượt mở app cho Bil. Không gửi tài khoản, tên máy hay nội dung xem. BTube không lưu địa chỉ IP trong cơ sở dữ liệu thống kê. Tắt bất cứ lúc nào tại đây; số liệu đã gửi vẫn được lưu.", pill("telemetry-choice", Some("shield-check"), if enabled { "Đang bật · Tắt" } else { "Đang tắt · Bật" }, cx).on_click(move |_, _, cx| {
                 if crate::telemetry::set_consent(!enabled) {
                     toast(cx, if enabled { "Đã tắt thống kê sử dụng" } else { "Đã đồng ý gửi thống kê ẩn danh" });
                 } else {
@@ -1346,7 +1346,7 @@ impl SettingsPage {
                 "yt-dlp",
                 &match &self.ytdlp_version {
                     Some(v) => tf!("Installed ({0}). Downloads in every quality, with SponsorBlock chapters", v),
-                    None => "Needed for downloads above 360p. BilTube can fetch it for you".into(),
+                    None => "Needed for downloads above 360p. BTube can fetch it for you".into(),
                 },
                 if let Some(f) = crate::downloads::ytdlp_fetch() {
                     fetch_progress("ytdlp-prog", f, cx)
@@ -1363,7 +1363,7 @@ impl SettingsPage {
                 "FFmpeg",
                 match self.ffmpeg_found {
                     Some(true) => "Installed. Joins the video and audio of downloads above 360p",
-                    Some(false) => "Needed to join video and audio above 360p. BilTube can fetch it for you",
+                    Some(false) => "Needed to join video and audio above 360p. BTube can fetch it for you",
                     None => "",
                 },
                 if let Some(f) = crate::downloads::ffmpeg_fetch() {
@@ -1381,13 +1381,13 @@ impl SettingsPage {
 
     fn about(&self, cx: &mut Context<Self>) -> Div {
         card(cx)
-            .child(row("BilTube", &tf!("Version {0}", env!("CARGO_PKG_VERSION")), div(), cx))
+            .child(row("BTube", &tf!("Version {0}", env!("CARGO_PKG_VERSION")), div(), cx))
             .when(cfg!(windows), |d| {
-                #[cfg(windows)] { d.child(row_text("Bản quyền", &crate::license::label(), pill("biltube-license", Some("lock"), "Kích hoạt", cx).on_click(|_,_,_| crate::license::open_manager()), cx)) }
+                #[cfg(windows)] { d.child(row_text("Bản quyền", &crate::license::label(), pill("btube-license", Some("lock"), "Kích hoạt", cx).on_click(|_,_,_| crate::license::open_manager()), cx)) }
                 #[cfg(not(windows))] { d }
             })
-            .child(row_text("Tự động cập nhật", "Tự tải bản phát hành chính thức; chờ khi không phát hoặc tải video rồi khởi động lại.", switch("biltube-auto-update", store::settings_snapshot().auto_update, |s,v| s.auto_update=v, cx), cx))
-            .child(row_text("Phiên bản mới", &crate::updater::status_text(cx), pill("biltube-check-update", Some("refresh-cw"), "Kiểm tra cập nhật", cx).on_click(|_, _, cx| crate::updater::check_now(true,cx)), cx))
+            .child(row_text("Tự động cập nhật", "Tự tải bản phát hành chính thức; chờ khi không phát hoặc tải video rồi khởi động lại.", switch("btube-auto-update", store::settings_snapshot().auto_update, |s,v| s.auto_update=v, cx), cx))
+            .child(row_text("Phiên bản mới", &crate::updater::status_text(cx), pill("btube-check-update", Some("refresh-cw"), "Kiểm tra cập nhật", cx).on_click(|_, _, cx| crate::updater::check_now(true,cx)), cx))
     }
 
 }

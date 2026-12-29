@@ -4,13 +4,13 @@
 
 Writes assets/accent/<rrggbb>.ico (Windows: window, taskbar, shortcuts) and
 assets/accent/<rrggbb>.png (Linux menu icon). The gradient
-math matches `accent_stops` in src/ui/mod.rs, so the in-app logo looks the same.
+math matches `accent_stops` in src/ui/app_icon.rs, so the in-app logo looks the same.
 """
 import colorsys
 import os
 from PIL import Image, ImageDraw
 
-ACCENTS = [0xFF0033, 0xF0307E, 0x8B50EF, 0x3EA6FF, 0x00BFA5, 0x2BA640, 0xFFA000]
+ACCENTS = [0xFF0033, 0xF0307E, 0x8B50EF, 0x3EA6FF, 0x00BFA5, 0x2BA640, 0xFFA000, 0xAB47BC]
 BRAND = 0x8B50EF
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "accent")
 S = 1024  # drawn large, scaled down for smooth edges
@@ -58,28 +58,15 @@ def logo(accent):
     ImageDraw.Draw(mask).rounded_rectangle([2 * k, 2 * k, 62 * k, 62 * k], radius=17 * k, fill=255)
     out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     out.paste(base, (0, 0), mask)
-    # gloss on the upper half
-    gloss = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(gloss)
-    for y in range(int(2 * k), int(32 * k)):
-        a = int(255 * 0.28 * (1 - (y - 2 * k) / (30 * k)))
-        gd.line([(0, y), (S, y)], fill=(255, 255, 255, a))
-    gmask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(gmask).rounded_rectangle([2 * k, 2 * k, 62 * k, 62 * k], radius=17 * k, fill=255)
-    out.alpha_composite(Image.composite(gloss, Image.new("RGBA", (S, S), (0, 0, 0, 0)), gmask))
-    # Original BilTube B + play monogram.
-    d = ImageDraw.Draw(out)
-    d.rounded_rectangle([15*k,15*k,41*k,35*k],radius=7*k,fill="white")
-    d.rounded_rectangle([15*k,29*k,43*k,52*k],radius=7*k,fill="white")
-    d.rectangle([15*k,15*k,23*k,52*k],fill="white")
-    # Cut out counters using matching local gradient colours.
-    for box in [[23*k,22*k,33*k,30*k],[23*k,38*k,35*k,45*k]]:
-        x0,y0,x1,y1=map(int,box)
-        cut=base.crop((x0,y0,x1,y1)).convert("RGBA")
-        counter=Image.new("L",cut.size,0)
-        ImageDraw.Draw(counter).rounded_rectangle([0,0,cut.width-1,cut.height-1],radius=int(3*k),fill=255)
-        out.paste(cut,(x0,y0),counter)
-    d.polygon([(43*k,23*k),(57*k,32*k),(43*k,41*k)],fill="white")
+    # BTube monogram: a white B with a play cutout in its lower bowl.
+    mark = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(mark)
+    d.rounded_rectangle([16*k, 12*k, 46*k, 34*k], radius=11*k, fill=255)
+    d.rounded_rectangle([16*k, 28*k, 49*k, 52*k], radius=12*k, fill=255)
+    d.rounded_rectangle([16*k, 12*k, 26*k, 52*k], radius=4*k, fill=255)
+    d.rounded_rectangle([26*k, 20*k, 36*k, 27*k], radius=3.5*k, fill=0)
+    d.polygon([(28*k, 34*k), (28*k, 47*k), (40*k, 40.5*k)], fill=0)
+    out.paste((255, 255, 255, 255), (0, 0), mark)
     return out
 
 
@@ -93,6 +80,9 @@ def main():
             os.path.join(OUT, name + ".ico"), sizes=[(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (128, 128), (256, 256)]
         )
         print("wrote", name)
+    import shutil
+    shutil.copyfile(os.path.join(OUT, "8b50ef.png"), os.path.join(OUT, "..", "logo.png"))
+    shutil.copyfile(os.path.join(OUT, "8b50ef.ico"), os.path.join(OUT, "..", "btube.ico"))
 
 
 if __name__ == "__main__":

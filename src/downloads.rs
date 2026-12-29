@@ -624,7 +624,7 @@ pub fn open_external_at(id: &str, time: f64, cx: &mut App) {
     cx.spawn(async move |cx| {
         let res = crate::ui::blocking(move || launch_external(&id, time, &custom)).await;
         let _ = cx.update(|cx| match res {
-            Ok(name) => toast(cx, tf!("Playing in {0}. Keep BilTube open while it plays", name)),
+            Ok(name) => toast(cx, tf!("Playing in {0}. Keep BTube open while it plays", name)),
             Err(e) => toast(cx, tf!("Couldn't open a video player: {0}", e)),
         });
     })
@@ -662,7 +662,7 @@ pub fn detect_player() -> Option<(&'static str, String)> {
 
 /// Resolves the streams and starts a player on them. The streams are served by the
 /// app's local proxy (YouTube refuses the open-ended requests media players make),
-/// so playback keeps working only while BilTube is open.
+/// so playback keeps working only while BTube is open.
 fn launch_external(id: &str, time: f64, custom: &str) -> anyhow::Result<String> {
     let info = streams::get_streams(id)?;
     let s = store::settings_snapshot();
@@ -749,7 +749,7 @@ fn open_with_default(info: &crate::api::types::StreamInfo, start: Option<u64>) -
     m3u.push('\n');
     // in the app's own (private) folder: a fixed name in the shared /tmp could be a
     // symlink another user planted
-    let path = store::data_dir().join("BilTube-play.m3u");
+    let path = store::data_dir().join("BTube-play.m3u");
     std::fs::write(&path, m3u)?;
     open::that(&path)?;
     Ok(translate("your default player").into())

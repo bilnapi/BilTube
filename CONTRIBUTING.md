@@ -1,4 +1,4 @@
-# Contributing to Stream Tube
+# Contributing to BTube
 
 Thanks for wanting to help. Bug fixes, small improvements and translations are
 always welcome. For anything bigger, please open an issue first so we can agree

@@ -132,7 +132,7 @@ mod shortcut_tests {
     }
 }
 
-/// The page a YouTube (or `streamtube:`) link opens, if it's one we understand.
+/// The page a YouTube (or `btube:`) link opens, if it's one we understand.
 pub fn route_from_link(arg: &str) -> Option<Route> {
     let arg = crate::links::normalize(arg);
     let search_arg = arg
@@ -187,7 +187,7 @@ mod link_tests {
 
     #[test]
     fn links_keep_time_and_playlist() {
-        let r = route_from_link("streamtube://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ%26t%3D1m30s%26list%3DPL123");
+        let r = route_from_link("btube://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ%26t%3D1m30s%26list%3DPL123");
         assert!(matches!(r, Some(Route::Watch { ref id, playlist: Some(ref l), start: Some(s) }) if id == "dQw4w9WgXcQ" && l == "PL123" && s == 90.0), "{r:?}");
         let r = route_from_link("https://youtu.be/dQw4w9WgXcQ?t=42");
         assert!(matches!(r, Some(Route::Watch { start: Some(s), playlist: None, .. }) if s == 42.0), "{r:?}");
@@ -554,7 +554,7 @@ impl Render for SupportMenu {
                 .bg(p.accent).text_color(p.chip_active_fg).cursor_pointer()
                 .child("0939908865").child(icon("copy").size_4().text_color(p.chip_active_fg)).child("Sao chép")
                 .on_click(|_, _, cx| crate::ui::copy_text_to_clipboard("0939908865".to_string(), cx)))
-            .child(div().text_xs().text_color(p.text2).child("Cảm ơn bạn đã ủng hộ BilTube!"))
+            .child(div().text_xs().text_color(p.text2).child("Cảm ơn bạn đã ủng hộ BTube!"))
     }
 }
 fn open_support(pos: Point<Pixels>, window: &mut Window, cx: &mut App) {
@@ -570,7 +570,7 @@ impl Render for ZaloSupportMenu {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = pal(cx);
         div().w(px(340.)).flex().flex_col().items_center().gap_2().py_2().px_2().text_color(p.text)
-            .child(div().font_weight(FontWeight::BOLD).child("BilTube Hỗ Trợ"))
+            .child(div().font_weight(FontWeight::BOLD).child("BTube Hỗ Trợ"))
             .child(div().text_sm().text_color(p.text2).child("Quét QR để tham gia nhóm Zalo"))
             .child(img(SharedString::from("brand/zalo-support.png")).w(px(240.)).h(px(240.)).flex_none().object_fit(ObjectFit::Contain))
             .child(div().id("zalo-support-link").text_xs().text_color(p.accent).cursor_pointer()
@@ -1024,7 +1024,7 @@ mod tab_playback_smoke {
     #[::core::prelude::v1::test]
     #[ignore = "starts native windows and plays public YouTube videos"]
     fn tabs_keep_playing_and_pip_stays_with_its_tab() {
-        assert!(std::env::var_os("STREAMTUBE_DATA_DIR").is_some(), "use a dedicated test profile");
+        assert!(std::env::var_os("BTUBE_DATA_DIR").is_some(), "use a dedicated test profile");
         crate::store::init();
         crate::store::update_settings(|s| {
             s.independent_tab_playback = true;
@@ -1103,7 +1103,7 @@ mod watch_page_live {
 
     /// Opens the app off screen with a test profile, runs `body`, and returns its result.
     pub(super) fn run_app(size: Size<Pixels>, setup: impl FnOnce(&mut store::Settings), body: impl AsyncFnOnce(AnyWindowHandle, Entity<AppView>, &mut AsyncApp) -> anyhow::Result<()> + 'static) {
-        assert!(std::env::var_os("STREAMTUBE_DATA_DIR").is_some(), "use a dedicated test profile");
+        assert!(std::env::var_os("BTUBE_DATA_DIR").is_some(), "use a dedicated test profile");
         crate::store::init();
         crate::store::update_settings(|s| {
             s.volume = 0.;
@@ -1366,7 +1366,7 @@ mod watch_page_live {
     #[::core::prelude::v1::test]
     #[ignore = "starts a native window and opens a public YouTube live stream"]
     fn live_chat_fits_beside_the_player_and_scrolls() {
-        let id = std::env::var("STREAMTUBE_TEST_LIVE").unwrap_or_else(|_| "jfKfPfyJRdk".into());
+        let id = std::env::var("BTUBE_TEST_LIVE").unwrap_or_else(|_| "jfKfPfyJRdk".into());
         run_app(size(px(1400.), px(900.)), |s| s.theater_mode = false, async move |window, app, cx| {
             window.update(cx, |_, w, cx| app.update(cx, |app, cx| app.go(Route::Watch { id: id.clone(), playlist: None, start: None }, w, cx)))?;
             for _ in 0..200 {
@@ -2252,7 +2252,7 @@ impl AppView {
                             div()
                                 .text_xs()
                                 .text_color(p.text3)
-                                .child(t("Videos you watch in BilTube then show in your YouTube history, and your phone and TV resume them where you stopped. The window uses its own empty profile, which is deleted afterwards.")),
+                                .child(t("Videos you watch in BTube then show in your YouTube history, and your phone and TV resume them where you stopped. The window uses its own empty profile, which is deleted afterwards.")),
                         )
                         .child(
                             div()
@@ -2540,7 +2540,7 @@ impl AppView {
         self.forward.clear();
         // a new page starts a new run of background tabs
         self.bg_opened = (0, 0);
-        window.set_window_title(&format!("{} - BilTube", self.route.title()));
+        window.set_window_title(&format!("{} - BTube", self.route.title()));
         window.focus(&self.focus, cx);
         cx.notify();
     }
@@ -2669,7 +2669,7 @@ impl AppView {
             let new_route = self.route.clone();
             self.stop_on_leave(&old_route, &new_route, cx);
         }
-        window.set_window_title(&format!("{} - BilTube", self.route.title()));
+        window.set_window_title(&format!("{} - BTube", self.route.title()));
         window.focus(&self.focus, cx);
         cx.notify();
     }
@@ -2993,7 +2993,7 @@ impl AppView {
                     self.page = build_page(&self.route.clone(), window, cx);
                 }
             }
-            window.set_window_title(&format!("{} - BilTube", self.route.title()));
+            window.set_window_title(&format!("{} - BTube", self.route.title()));
             cx.notify();
         }
     }
@@ -3021,7 +3021,7 @@ impl AppView {
                     self.page = build_page(&self.route.clone(), window, cx);
                 }
             }
-            window.set_window_title(&format!("{} - BilTube", self.route.title()));
+            window.set_window_title(&format!("{} - BTube", self.route.title()));
             cx.notify();
         }
     }
@@ -3802,7 +3802,7 @@ impl AppView {
                                 crate::license_core::Status::Trial(n)=>(format!("{:02}:{:02}:{:02}",n/3600,n%3600/60,n%60),0xffab64),
                                 _=>("Bản quyền".to_string(),0xf0307e)
                             };
-                            d.child(div().id("biltube-entitlement").flex_none().px_2().py_1().rounded_md().border_1()
+                            d.child(div().id("btube-entitlement").flex_none().px_2().py_1().rounded_md().border_1()
                                 .border_color(rgb(color)).text_color(rgb(color)).text_xs().child(caption)
                                 .cursor_pointer().on_click(|_,_,_|crate::license::open_manager()))
                         }
@@ -3958,12 +3958,12 @@ impl AppView {
                         .child(div().text_color(rgb(0xf0307e)).text_size(px(19.)).child("♥"))
                         .when(width >= rem * 75., |d| d.child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(p.text).child("Ủng hộ")))
                         .on_click(|ev, window, cx| open_support(ev.position(), window, cx)))
-                    .child(icon_button("zalo-support-toolbar", "biltube-support", cx).bg(p.accent.opacity(0.14))
+                    .child(icon_button("zalo-support-toolbar", "btube-support", cx).bg(p.accent.opacity(0.14))
                         .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Hỗ trợ Zalo").build(window, cx))
                         .on_click(|ev, window, cx| open_zalo_support(ev.position(), window, cx)))
                     .child(icon_button("appearance", "palette", cx).bg(p.accent.opacity(0.14))
                         .on_click(|ev, window, cx| open_quick_appearance(ev.position(), window, cx)))
-                    .child(div().id("biltube-check-update-toolbar").flex().flex_none().items_center().justify_center()
+                    .child(div().id("btube-check-update-toolbar").flex().flex_none().items_center().justify_center()
                         .gap_2().h_10().rounded_lg().cursor_pointer()
                         .when(width >= rem * 75., |d| d.px_3())
                         .when(width < rem * 75., |d| d.w_10())
@@ -3974,7 +3974,7 @@ impl AppView {
                         .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Kiểm tra cập nhật").build(window, cx))
                         .on_click(|_, _, cx| crate::updater::check_now(true,cx)))
                     .when(cfg!(windows), |d| {
-                        #[cfg(windows)] { d.child(icon_button("biltube-license-toolbar", "lock", cx)
+                        #[cfg(windows)] { d.child(icon_button("btube-license-toolbar", "lock", cx)
                             .tooltip(|window,cx| gpui_kit::component::tooltip::Tooltip::new("Bản quyền / Kích hoạt").build(window,cx))
                             .on_click(|_,_,_| crate::license::open_manager())) }
                         #[cfg(not(windows))] { d }
@@ -4379,7 +4379,7 @@ impl AppView {
                 .on_click(|ev, window, cx| open_support(ev.position(), window, cx)))
             .child(div().id("zalo-support-sidebar").flex().items_center().gap_2().px_3().py_2().rounded_lg()
                 .cursor_pointer().hover(move |d| d.bg(p.hover))
-                .child(icon("biltube-support").size_5().text_color(p.text))
+                .child(icon("btube-support").size_5().text_color(p.text))
                 .child(div().text_sm().text_color(p.text).child("Hỗ trợ Zalo"))
                 .on_click(|ev, window, cx| open_zalo_support(ev.position(), window, cx)))
             .child(entry("s-set", "settings", "Settings", Route::Settings, route == Route::Settings, cx));
@@ -4707,7 +4707,7 @@ impl AppView {
                                 ),
                         ),
                     )
-                    .child(div().text_xs().text_color(p.text2).child(t("BilTube restarts by itself when it's done."))),
+                    .child(div().text_xs().text_color(p.text2).child(t("BTube restarts by itself when it's done."))),
             );
             return div().flex().flex_col().child(hero).child(body).into_any_element();
         }
@@ -5105,7 +5105,7 @@ impl Render for AppView {
         if std::mem::take(&mut self.rebuild_page) {
             crate::ui::slot::clear_slot(cx);
             self.page = build_page(&self.route, window, cx);
-            window.set_window_title(&format!("{} - BilTube", self.route.title()));
+            window.set_window_title(&format!("{} - BTube", self.route.title()));
         } else if std::mem::take(&mut self.reload_page) {
             // account changed: feeds that depend on it are rebuilt (the watch page keeps playing)
             if matches!(self.route, Route::Home | Route::Subscriptions | Route::Channels) {
@@ -5149,7 +5149,7 @@ impl Render for AppView {
             .image_cache(self.images.clone())
             .id("app-root")
             .track_focus(&self.focus)
-            .key_context("StreamTube")
+            .key_context("BTube")
             .size_full()
             .relative()
             .flex()

@@ -37,7 +37,7 @@ fn credentials() -> Option<Credentials> {
     Some(c)
 }
 pub fn start() {
-    let _ = std::thread::Builder::new().name("biltube-opt-in-usage".into()).spawn(|| {
+    let _ = std::thread::Builder::new().name("btube-opt-in-usage".into()).spawn(|| {
         let mut session: Option<String> = None;
         let mut last: Option<Instant> = None;
         let mut creds: Option<Credentials> = None;

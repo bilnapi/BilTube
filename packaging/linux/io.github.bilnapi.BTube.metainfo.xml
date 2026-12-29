@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.avaneesh_inamdar.StreamTube</id>
+  <id>io.github.bilnapi.BTube</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>BilTube</name>
+  <name>BTube</name>
   <summary>A fast native YouTube client without ads</summary>
   <description>
     <p>
-      BilTube is a native desktop YouTube client. It plays videos directly through
+      BTube is a native desktop YouTube client. It plays videos directly through
       libmpv, so there are no ads, and it skips sponsor reads with SponsorBlock.
     </p>
     <ul>
@@ -17,9 +17,9 @@
       <li>Local subscriptions and history, or sign in to use your YouTube account</li>
     </ul>
   </description>
-  <launchable type="desktop-id">streamtube.desktop</launchable>
-  <url type="homepage">https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop</url>
-  <url type="bugtracker">https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop/issues</url>
+  <launchable type="desktop-id">btube.desktop</launchable>
+  <url type="homepage">https://github.com/bilnapi/BilTube</url>
+  <url type="bugtracker">https://github.com/bilnapi/BilTube/issues</url>
   <screenshots>
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/Avaneesh-Inamdar/Stream-Tube-Desktop/main/docs/screenshots/home.png</image>

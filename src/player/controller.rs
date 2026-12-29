@@ -600,7 +600,7 @@ impl Player {
             ("volume-max", "150"),
             ("hr-seek", "yes"),
             ("force-seekable", "yes"),
-            ("audio-client-name", "BilTube"),
+            ("audio-client-name", "BTube"),
             ("sub-font-size", "42"),
             ("sub-border-size", "2.5"),
             ("sub-auto", "no"),
@@ -644,7 +644,7 @@ impl Player {
         if crate::store::mpv_http_proxy(&proxy) {
             opts_owned.push(("http-proxy".into(), proxy));
         }
-        if let Ok(f) = std::env::var("STREAMTUBE_MPV_LOG") {
+        if let Ok(f) = std::env::var("BTUBE_MPV_LOG") {
             opts_owned.push(("log-file".into(), f));
         }
         let refs: Vec<(&str, &str)> = opts_owned.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
@@ -1336,7 +1336,7 @@ impl Player {
         self.rotation = rotation_for_video(self.video.as_ref().map(|current| current.id.as_str()), &video.id, self.rotation);
         self.remember_played(&video);
         self.autoplay_next = None;
-        self.playback_timing = std::env::var_os("STREAMTUBE_PLAYBACK_TIMING").map(|_| ("open", Instant::now()));
+        self.playback_timing = std::env::var_os("BTUBE_PLAYBACK_TIMING").map(|_| ("open", Instant::now()));
         self.keyboard_feedback = None;
         self.preloaded_until = 0.0;
         self.set_playback_ready(false, cx);
@@ -2116,7 +2116,7 @@ impl Player {
     }
 
     fn seek(&mut self, t: f64, mode: &str) {
-        self.playback_timing = std::env::var_os("STREAMTUBE_PLAYBACK_TIMING").map(|_| ("seek", Instant::now()));
+        self.playback_timing = std::env::var_os("BTUBE_PLAYBACK_TIMING").map(|_| ("seek", Instant::now()));
         self.frame_progress = None;
         self.preloaded_until = 0.0;
         let t = clamp_seek(t, self.duration);
@@ -2534,7 +2534,7 @@ impl Player {
 
     pub fn screenshot(&mut self, cx: &mut Context<Self>) {
         if let Some(m) = &self.mpv {
-            let dir = dirs::picture_dir().unwrap_or_else(std::env::temp_dir).join("BilTube");
+            let dir = dirs::picture_dir().unwrap_or_else(std::env::temp_dir).join("BTube");
             let _ = std::fs::create_dir_all(&dir);
             let name = format!("{}-{}", self.video.as_ref().map(|v| v.id.as_str()).unwrap_or("frame"), self.time as u64);
             // several shots within one second each keep their own file
@@ -3202,7 +3202,7 @@ fn rotation_for_video(current_id: Option<&str>, next_id: &str, rotation: u16) ->
 
 /// mpv `vf` chain for per-video rotation.
 ///
-/// Stream Tube renders through libmpv's software render API (`"sw"`), whose
+/// BTube renders through libmpv's software render API (`"sw"`), whose
 /// `libswscale` path does not apply VO-level `video-rotate`. Rotating in `vf`
 /// transforms the decoded frame before rendering, updates `dwidth`/`dheight`
 /// for aspect layout, and keeps subtitles upright.

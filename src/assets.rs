@@ -5,7 +5,7 @@ use std::borrow::Cow;
 const SVG_HEAD: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">"#;
 
 const EXTRA: &[(&str, &str)] = &[
-    ("icons/biltube-support.svg", r#"<path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5H4l2.3-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01" stroke-width="3"/>"#),
+    ("icons/btube-support.svg", r#"<path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5H4l2.3-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 11.5h.01M12.5 11.5h.01M16 11.5h.01" stroke-width="3"/>"#),
     // solid versions of Lucide icons, as youtube.com draws them: the player's
     // play / pause feedback and a video you liked or disliked
     ("icons/play-fill.svg", r#"<path fill="currentColor" d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>"#),

@@ -1,4 +1,4 @@
-//! The release channel for the installed BilTube Windows edition.
+//! The release channel for the installed BTube Windows edition.
 //! A matching numeric version, exact project/name/URL and digest are mandatory.
 use serde_json::Value;
 pub const REPO: &str = "bilnapi/BilTube";
@@ -12,9 +12,9 @@ pub struct Release {
 }
 impl Release {
     // A release title is optional and editable on GitHub. The verified tag is
-    // the only reliable version source, and the app name is always BilTube.
+    // the only reliable version source, and the app name is always BTube.
     pub fn display_title(&self) -> String {
-        format!("BilTube {}", self.tag.strip_prefix('v').unwrap_or(&self.tag))
+        format!("BTube {}", self.tag.strip_prefix('v').unwrap_or(&self.tag))
     }
 }
 #[derive(Clone, Debug)]
@@ -41,9 +41,10 @@ pub fn select_release(data: &Value, current: &str) -> Option<Release> {
         let ver=version(tag)?;
         if ver<=current {return None;}
         // Accept only canonical tags and exact names/URLs. Prefer the new
-        // BilTube filename, with the old filename as a migration fallback.
+        // BTube filename, with the legacy filenames as migration fallbacks.
         if tag != format!("v{}.{}.{}",ver[0],ver[1],ver[2]) {return None;}
         let names=[
+            format!("BTube_{}.{}.{}_Setup.exe",ver[0],ver[1],ver[2]),
             format!("BilTube_{}.{}.{}_Setup.exe",ver[0],ver[1],ver[2]),
             format!("BilTube_Aurora_{}.{}.{}_Setup.exe",ver[0],ver[1],ver[2]),
         ];
@@ -91,12 +92,12 @@ mod tests {
         clean["browser_download_url"]=json!(format!("https://github.com/{REPO}/releases/download/v1.2.8/{name}"));
         r["assets"]=json!([old.clone(),clean.clone()]);
         let selected=select_release(&json!([r.clone()]),"1.2.7").unwrap();
-        assert_eq!(selected.display_title(),"BilTube 1.2.8");
+        assert_eq!(selected.display_title(),"BTube 1.2.8");
         assert_eq!(selected.asset.unwrap().name,name);
         r["name"]=json!("Stream Tube 99.0.0");
         r["assets"]=json!([clean.clone()]);
         let selected=select_release(&json!([r.clone()]),"1.2.7").unwrap();
-        assert_eq!(selected.display_title(),"BilTube 1.2.8");
+        assert_eq!(selected.display_title(),"BTube 1.2.8");
         assert_eq!(selected.asset.unwrap().name,name);
         clean["digest"]=json!(null);
         r["assets"]=json!([clean.clone(),old.clone()]);
@@ -104,11 +105,19 @@ mod tests {
         r["assets"]=json!([clean]);
         assert!(select_release(&json!([r]),"1.2.7").is_none());
     }
+    #[test] fn btube_installer_preferred(){
+        let mut r=release("v1.2.20");
+        let mut new=r["assets"][0].clone();
+        new["name"]=json!("BTube_1.2.20_Setup.exe");
+        new["browser_download_url"]=json!(format!("https://github.com/{REPO}/releases/download/v1.2.20/BTube_1.2.20_Setup.exe"));
+        r["assets"]=json!([r["assets"][0].clone(),new]);
+        assert_eq!(select_release(&json!([r]),"1.2.19").unwrap().asset.unwrap().name,"BTube_1.2.20_Setup.exe");
+    }
     #[test] fn clean_filename_only_for_future_versions(){
         let mut r=release("v1.2.9");
         r["assets"][0]["name"]=json!("BilTube_1.2.9_Setup.exe");
         r["assets"][0]["browser_download_url"]=json!(format!("https://github.com/{REPO}/releases/download/v1.2.9/BilTube_1.2.9_Setup.exe"));
-        assert_eq!(select_release(&json!([r.clone()]),"1.2.8").unwrap().display_title(),"BilTube 1.2.9");
+        assert_eq!(select_release(&json!([r.clone()]),"1.2.8").unwrap().display_title(),"BTube 1.2.9");
         r["tag_name"]=json!("v.1.2.9");
         assert!(select_release(&json!([r]),"1.2.8").is_none());
     }

@@ -1272,7 +1272,7 @@ fn with_sign_in_fallback(video_id: &str, res: Result<StreamInfo>) -> Result<Stre
             Some(Ok(info)) => Ok(info),
             Some(Err(e2)) => Err(anyhow!("{e}\nyt-dlp (signed in): {e2}")),
             None if crate::api::auth::signed_in() => Err(anyhow!(
-                "{e}\nYouTube wants a signed-in viewer for this video, and playing it with your account failed. Connect a browser session under “YouTube watch history” in Settings and BilTube will play it with your account through yt-dlp."
+                "{e}\nYouTube wants a signed-in viewer for this video, and playing it with your account failed. Connect a browser session under “YouTube watch history” in Settings and BTube will play it with your account through yt-dlp."
             )),
             None => Err(e),
         },
@@ -1599,12 +1599,12 @@ pub fn mpv_source(video: Option<&StreamFormat>, audio: Option<&StreamFormat>, du
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// STREAMTUBE_TEST_VIDEO=<id refused over one family> STREAMTUBE_TEST_IPV4_ONLY=0|1
+    /// BTUBE_TEST_VIDEO=<id refused over one family> BTUBE_TEST_IPV4_ONLY=0|1
     #[test]
     #[ignore]
     fn live_bot_check_switches_family() {
-        let id = std::env::var("STREAMTUBE_TEST_VIDEO").expect("STREAMTUBE_TEST_VIDEO");
-        let v4 = std::env::var("STREAMTUBE_TEST_IPV4_ONLY").is_ok_and(|v| v == "1");
+        let id = std::env::var("BTUBE_TEST_VIDEO").expect("BTUBE_TEST_VIDEO");
+        let v4 = std::env::var("BTUBE_TEST_IPV4_ONLY").is_ok_and(|v| v == "1");
         crate::store::update_settings(|s| {
             s.ipv4_only = v4;
             s.stream_backend = "auto".into();

@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=BilTube
+Name=BTube
 GenericName=YouTube client
 Comment=Watch YouTube without ads, sponsor reads or a browser
-Exec=streamtube %u
-Icon=streamtube
+Exec=btube %u
+Icon=btube
 Terminal=false
 Categories=AudioVideo;Video;Player;Network;
 Keywords=youtube;video;player;
-MimeType=x-scheme-handler/biltube;x-scheme-handler/streamtube;
-StartupWMClass=streamtube
+MimeType=x-scheme-handler/btube;x-scheme-handler/biltube;x-scheme-handler/streamtube;
+StartupWMClass=btube

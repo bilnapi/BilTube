@@ -1,9 +1,9 @@
 // ==UserScript==
-// @name         BilTube: open in app
+// @name         BTube: open in app
 // @namespace    https://github.com/bilnapi/BilTube
-// @version      1.0.1
-// @description  Adds an "Open in BilTube" button to YouTube, so videos, Shorts, channels and playlists open in the BilTube desktop app (no ads, SponsorBlock, DeArrow, Return YouTube Dislike) and continue from where you were.
-// @author       Avaneesh Inamdar (original); BilTube modifications
+// @version      1.2.20
+// @description  Adds an "Open in BTube" button to YouTube, so videos, Shorts, channels and playlists open in the BTube desktop app (no ads, SponsorBlock, DeArrow, Return YouTube Dislike) and continue from where you were.
+// @author       Avaneesh Inamdar (original); BTube modifications
 // @license      MIT
 // @match        https://www.youtube.com/*
 // @match        https://m.youtube.com/*
@@ -20,16 +20,16 @@
 // @noframes
 // ==/UserScript==
 
-// BilTube registers the biltube:// link scheme when it is installed (or the
+// BTube registers the btube:// link scheme when it is installed (or the
 // first time the portable build runs). The browser asks once whether to open it.
 (function () {
   "use strict";
 
-  const BUTTON_ID = "biltube-open";
+  const BUTTON_ID = "btube-open";
   const get = (k, d) => (typeof GM_getValue === "function" ? GM_getValue(k, d) : d);
   const set = (k, v) => typeof GM_setValue === "function" && GM_setValue(k, v);
 
-  /** The YouTube page this tab shows, if BilTube can open it. */
+  /** The YouTube page this tab shows, if BTube can open it. */
   function target() {
     const u = new URL(location.href);
     const p = u.pathname;
@@ -44,7 +44,7 @@
     return document.querySelector("#movie_player video, video.html5-main-video, ytd-reel-video-renderer[is-active] video, video");
   }
 
-  /** The link BilTube opens: the page's URL, with the current position for videos. */
+  /** The link BTube opens: the page's URL, with the current position for videos. */
   function appLink(t) {
     const url = new URL(t.url.href);
     if (t.kind === "video") {
@@ -53,7 +53,7 @@
         url.searchParams.set("t", Math.floor(v.currentTime) + "s");
       }
     }
-    return "biltube://open?url=" + encodeURIComponent(url.href);
+    return "btube://open?url=" + encodeURIComponent(url.href);
   }
 
   function openInApp() {
@@ -69,8 +69,8 @@
     const b = document.createElement("button");
     b.id = BUTTON_ID;
     b.type = "button";
-    b.title = "Open in BilTube";
-    b.setAttribute("aria-label", "Open in BilTube");
+    b.title = "Open in BTube";
+    b.setAttribute("aria-label", "Open in BTube");
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     icon.setAttribute("viewBox", "0 0 24 24");
     icon.setAttribute("width", "18");
@@ -80,7 +80,7 @@
     path.setAttribute("fill", "currentColor");
     icon.appendChild(path);
     const label = document.createElement("span");
-    label.textContent = "Open in BilTube";
+    label.textContent = "Open in BTube";
     b.append(icon, label);
     Object.assign(b.style, {
       position: "fixed",
@@ -137,11 +137,11 @@
   }
 
   if (typeof GM_registerMenuCommand === "function") {
-    GM_registerMenuCommand("Open this page in BilTube", openInApp);
-    GM_registerMenuCommand("Always open videos in BilTube (on/off)", () =>
-      toggle("autoOpen", "Videos now open in BilTube by themselves.", "Videos stay in the browser again."));
+    GM_registerMenuCommand("Open this page in BTube", openInApp);
+    GM_registerMenuCommand("Always open videos in BTube (on/off)", () =>
+      toggle("autoOpen", "Videos now open in BTube by themselves.", "Videos stay in the browser again."));
     GM_registerMenuCommand("Show or hide the button", () =>
-      toggle("hideButton", "The button is hidden. Use this menu to open pages in BilTube.", "The button is back."));
+      toggle("hideButton", "The button is hidden. Use this menu to open pages in BTube.", "The button is back."));
   }
 
   // Alt+S opens the current page in the app

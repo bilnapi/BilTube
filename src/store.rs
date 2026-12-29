@@ -124,7 +124,7 @@ pub struct Settings {
     pub search_history_enabled: bool,
     /// look for a new version on GitHub at startup
     pub check_updates: bool,
-    /// Automatic BilTube-only release updates. New field for migration from the disabled preview feed.
+    /// Automatic BTube-only release updates. New field for migration from the disabled preview feed.
     pub auto_update: bool,
     // Subscriptions
     pub subscription_filter: SubscriptionFilter,
@@ -312,7 +312,7 @@ impl Default for Settings {
             only_youtube_playlists_in_save: false,
             delete_installer_after_update: true,
             download_dir: dirs::download_dir()
-                .map(|d| d.join("BilTube").to_string_lossy().into_owned())
+                .map(|d| d.join("BTube").to_string_lossy().into_owned())
                 .unwrap_or_default(),
             download_dir_chosen: false,
             download_format: "1080".into(),
@@ -547,7 +547,7 @@ pub fn data_dir() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
         // a separate profile (portable use, clean test runs)
-        if let Some(d) = std::env::var_os("STREAMTUBE_DATA_DIR").filter(|d| !d.is_empty()) {
+        if let Some(d) = std::env::var_os("BTUBE_DATA_DIR").or_else(|| std::env::var_os("STREAMTUBE_DATA_DIR")).filter(|d| !d.is_empty()) {
             let d = PathBuf::from(d);
             let _ = std::fs::create_dir_all(&d);
             make_private(&d);
@@ -556,7 +556,7 @@ pub fn data_dir() -> PathBuf {
         // tests never touch the real profile
         #[cfg(test)]
         {
-            let d = std::env::temp_dir().join(format!("streamtube-test-{}", std::process::id()));
+            let d = std::env::temp_dir().join(format!("btube-test-{}", std::process::id()));
             let _ = std::fs::create_dir_all(&d);
             return d;
         }
@@ -578,9 +578,11 @@ fn system_data_dir() -> PathBuf {
         return d;
     }
     let base = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
-    let d = base.join("BilTube Ember Preview");
+    let preferred = base.join("BTube");
+    let legacy = base.join("BilTube Ember Preview");
+    let d = if preferred.exists() || !legacy.exists() { preferred } else { legacy };
     // carry over data from the app's previous name
-    // Keep this edition isolated from original Stream Tube profiles.
+    // Keep this edition isolated from upstream profiles.
     let _ = std::fs::create_dir_all(&d);
     make_private(&d);
     // A -wal/-shm left without its database belongs to some other copy of it;
@@ -622,14 +624,14 @@ fn open_checked(path: &std::path::Path) -> Connection {
     // Another copy of the app has the database open: moving the file away under it
     // would split its writes from ours. Repair at the next start instead.
     if crate::links::other_instance_running() {
-        eprintln!("BilTube: the database failed its check; it is repaired when no other copy is running");
+        eprintln!("BTube: the database failed its check; it is repaired when no other copy is running");
         return conn;
     }
-    eprintln!("BilTube: the database failed its check, rebuilding it");
+    eprintln!("BTube: the database failed its check, rebuilding it");
     let fresh = path.with_extension("db.rebuild");
     let _ = std::fs::remove_file(&fresh);
     if let Err(e) = rebuild_into(&conn, &fresh) {
-        eprintln!("BilTube: couldn't rebuild the database: {e}");
+        eprintln!("BTube: couldn't rebuild the database: {e}");
         let _ = std::fs::remove_file(&fresh);
         return conn;
     }
@@ -638,7 +640,7 @@ fn open_checked(path: &std::path::Path) -> Connection {
     let damaged = path.with_extension(format!("db.damaged-{stamp}"));
     let side = |base: &std::path::Path, ext: &str| PathBuf::from(format!("{}{ext}", base.display()));
     let reopen = |why: &str| {
-        eprintln!("BilTube: {why}; keeping the database as it is");
+        eprintln!("BTube: {why}; keeping the database as it is");
         Connection::open(path).expect("open db")
     };
     if std::fs::rename(path, &damaged).is_err() {
@@ -940,7 +942,7 @@ pub fn history_add(v: &VideoItem) {
         Ok(())
     })();
     if let Err(error) = result {
-        eprintln!("BilTube: could not save watch history: {error}");
+        eprintln!("BTube: could not save watch history: {error}");
     }
 }
 
@@ -965,7 +967,7 @@ pub fn history_import(v: &VideoItem, watched_at: Option<i64>, progress: f64, dur
         Ok(())
     })();
     if let Err(error) = &result {
-        eprintln!("BilTube: could not import a history entry: {error}");
+        eprintln!("BTube: could not import a history entry: {error}");
     }
     result.is_ok()
 }
@@ -983,7 +985,7 @@ pub fn history_fill_details(v: &VideoItem) {
         "UPDATE history SET json=?2 WHERE video_id=?1 AND json_extract(json, '$.title') = ''",
         params![v.id, j],
     ) {
-        eprintln!("BilTube: could not update watch history: {error}");
+        eprintln!("BTube: could not update watch history: {error}");
     }
 }
 
@@ -1024,7 +1026,7 @@ pub fn history_progress(video_id: &str, progress: f64, duration: f64) {
     }
     let result = write_local_progress(&mut db().lock(), video_id, progress, duration, chrono::Utc::now().timestamp_millis());
     if let Err(error) = result {
-        eprintln!("BilTube: could not save playback position: {error}");
+        eprintln!("BTube: could not save playback position: {error}");
     }
 }
 
@@ -1258,7 +1260,7 @@ fn merge_remote_history(
 
 pub fn history_remove(video_id: &str) {
     if let Err(error) = try_history_remove(video_id) {
-        eprintln!("BilTube: could not remove watch history: {error}");
+        eprintln!("BTube: could not remove watch history: {error}");
     }
 }
 
@@ -1290,7 +1292,7 @@ pub fn history_clear() {
         Ok(())
     })();
     if let Err(error) = result {
-        eprintln!("BilTube: could not clear watch history: {error}");
+        eprintln!("BTube: could not clear watch history: {error}");
     }
 }
 

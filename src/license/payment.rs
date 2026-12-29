@@ -1,4 +1,4 @@
-//! Local NAPAS VietQR for BilTube VIP. The 19-character base36 payment code
+//! Local NAPAS VietQR for BTube VIP. The 19-character base36 payment code
 //! preserves all 96 bits of the machine ID, without punctuation or truncation.
 pub const BANK_BIN:&str="970422";
 pub const ACCOUNT:&str="0939908865";

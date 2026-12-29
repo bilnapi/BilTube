@@ -4,12 +4,12 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
 
-/// Turns a `streamtube:` link back into the YouTube URL it wraps.
-/// Accepts `streamtube://open?url=<encoded>`, `streamtube:https://…` and
-/// `streamtube://www.youtube.com/watch?v=…`; anything else is returned unchanged.
+/// Turns a `btube:` link back into the YouTube URL it wraps.
+/// Accepts `btube://open?url=<encoded>`, `btube:https://…` and
+/// `btube://www.youtube.com/watch?v=…` (including legacy schemes).
 pub fn normalize(arg: &str) -> String {
     let a = arg.trim().trim_matches('"');
-    let Some(rest) = a.strip_prefix("streamtube:").or_else(|| a.strip_prefix("STREAMTUBE:")).or_else(|| a.strip_prefix("biltube:")).or_else(|| a.strip_prefix("BILTUBE:")) else {
+    let Some(rest) = a.strip_prefix("btube:").or_else(|| a.strip_prefix("BTUBE:")).or_else(|| a.strip_prefix("streamtube:")).or_else(|| a.strip_prefix("STREAMTUBE:")).or_else(|| a.strip_prefix("biltube:")).or_else(|| a.strip_prefix("BILTUBE:")) else {
         return a.to_string();
     };
     let rest = rest.trim_start_matches('/');
@@ -75,14 +75,14 @@ pub fn forward_to_running(arg: &str) -> bool {
     BufReader::new(stream).read_line(&mut reply).is_ok() && reply.trim() == "ok"
 }
 
-/// Makes `streamtube://` links open this app when nothing handles them yet (the
+/// Makes `btube://` links open this app when nothing handles them yet (the
 /// portable zip; the installer registers them itself). Runs in the background.
 pub fn register_scheme() {
     #[cfg(windows)]
     std::thread::spawn(|| {
         use std::process::Command;
         let Ok(exe) = std::env::current_exe() else { return };
-        let key = r"HKCU\Software\Classes\biltube";
+        let key = r"HKCU\Software\Classes\btube";
         let reg = |args: &[&str]| {
             let mut c = Command::new("reg");
             c.args(args);
@@ -94,7 +94,7 @@ pub fn register_scheme() {
         }
         let exe = exe.to_string_lossy();
         let cmd = format!("\"{exe}\" \"%1\"");
-        let _ = reg(&["add", key, "/ve", "/d", "URL:BilTube", "/f"])
+        let _ = reg(&["add", key, "/ve", "/d", "URL:BTube", "/f"])
             && reg(&["add", key, "/v", "URL Protocol", "/d", "", "/f"])
             && reg(&["add", &format!(r"{key}\DefaultIcon"), "/ve", "/d", &format!("{exe},0"), "/f"])
             && reg(&["add", &format!(r"{key}\shell\open\command"), "/ve", "/d", &cmd, "/f"]);
@@ -208,6 +208,8 @@ mod tests {
 
     #[test]
     fn scheme_links() {
+        assert_eq!(normalize("btube://open?url=https%3A%2F%2Fyoutu.be%2Fabc"), "https://youtu.be/abc");
+        assert_eq!(normalize("biltube://open?url=https%3A%2F%2Fyoutu.be%2Fabc"), "https://youtu.be/abc");
         assert_eq!(normalize("streamtube://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc"), "https://www.youtube.com/watch?v=abc");
         assert_eq!(normalize("streamtube:https://youtu.be/abc"), "https://youtu.be/abc");
         assert_eq!(normalize("streamtube://https:/youtu.be/abc"), "https://youtu.be/abc");

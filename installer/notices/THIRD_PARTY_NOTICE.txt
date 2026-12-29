@@ -1,5 +1,5 @@
-BilTube 1.2.19 — third-party notices
-BilTube custom branding and modifications: Tuan Bil, 2026.
+BTube 1.2.20 — third-party notices
+BTube custom branding and modifications: Tuan Bil, 2026.
 Original Stream Tube (MIT): Avaneesh Inamdar. See LICENSE.txt.
 Upstream: https://github.com/StreamTubeProject/Stream-Tube-Desktop
 
@@ -10,7 +10,7 @@ https://github.com/shinchiro/mpv-winbuild-cmake
 The embedded mpv version string is v0.42.0-38-gbcde6b93c, matching the upstream pinned build:
 https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261111
 https://github.com/mpv-player/mpv/tree/bcde6b93c
-The bundled DLL is retained from the existing BilTube build; the full archive
+The bundled DLL is retained from the existing build; the full archive
 checksum and all corresponding third-party sources have not been independently verified.
 GPL license texts are included as references, not as a substitute for
 component-specific notices and corresponding source for redistribution.
@@ -22,4 +22,4 @@ https://github.com/KhronosGroup/Vulkan-Loader
 
 Not affiliated with YouTube or Google.
 
-QR generation: qrcode 0.14.1 (MIT OR Apache-2.0), https://github.com/kennytm/qrcode-rust. The upstream license texts are appended by BUILD_BILTUBE.cmd.
+QR generation: qrcode 0.14.1 (MIT OR Apache-2.0), https://github.com/kennytm/qrcode-rust. The upstream license texts are appended by BUILD_BTUBE.cmd.
