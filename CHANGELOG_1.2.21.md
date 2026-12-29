@@ -5,7 +5,7 @@
 - Hẹn giờ 5/15/30/60/90/120 phút, hủy/đặt lại, tạm dừng mọi tab đang phát, không tắt Windows. Không lưu timer khi tắt ứng dụng.
 - Cài đặt > Phím tắt: K/P, M/U, T/W, I/O, không ảnh hưởng Ctrl/Shift.
 - Thống kê thời gian xem phiên hiện tại (ước tính, không lưu, không gửi mạng, bỏ qua ẩn danh/tắt lịch sử; mở Quyền riêng tư để xem và làm mới).
-- Giữ Cinema Mode / PIP / RGB hiện có, giữ hệ thống cấp phép, D1 và VietQR.
+- Mini Player nổi trên các ứng dụng khác và tự mở khi thu nhỏ đang phát được bật mặc định, kể cả khi nâng cấp (di chuyển một lần; có thể tắt lại). Giữ Cinema Mode / RGB, hệ thống cấp phép, D1 và VietQR.
 
 ## Kiểm thử trước release
 

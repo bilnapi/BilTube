@@ -74,6 +74,8 @@ pub struct Settings {
     /// open picture-in-picture when the main window loses focus while a video plays,
     /// and close it again when the window gets it back (like Chrome)
     pub auto_pip: bool,
+    /// One-time migration for automatic floating mini-player defaults.
+    pub pip_defaults_initialized: bool,
     pub default_quality: u32,
     pub codec_pref: String,
     pub default_speed: f64,
@@ -326,8 +328,9 @@ impl Default for Settings {
             proxy: String::new(),
             theater_mode: false,
             theater_full_height: false,
-            pip_always_on_top: false,
-            auto_pip: false,
+            pip_always_on_top: true,
+            auto_pip: true,
+            pip_defaults_initialized: true,
             default_quality: 1080,
             codec_pref: "vp9".into(),
             default_speed: 1.0,
@@ -469,9 +472,10 @@ fn load_settings() -> Settings {
     });
     let Some(raw) = raw else { return Settings::default() };
     let migrate_wheel = wheel_volume_needs_migration(&raw);
+    let migrate_pip = pip_defaults_need_migration(&raw);
     let s = settings_from_value(raw);
     // Persist the one-time migration as well as the first settings file.
-    if migrate_wheel || !settings_file().exists() {
+    if migrate_wheel || migrate_pip || !settings_file().exists() {
         let _ = write_settings_file(&s);
     }
     s
@@ -481,16 +485,26 @@ fn wheel_volume_needs_migration(raw: &serde_json::Value) -> bool {
     raw.get("video_wheel_volume_initialized").and_then(serde_json::Value::as_bool) != Some(true)
 }
 
+fn pip_defaults_need_migration(raw: &serde_json::Value) -> bool {
+    raw.get("pip_defaults_initialized").and_then(serde_json::Value::as_bool) != Some(true)
+}
+
 /// Builds settings from stored JSON, keeping every field that parses.
 /// Legacy profiles had wheel volume disabled by default. Restore it once;
 /// after that the user's choice (including turning it off) is respected.
 pub(crate) fn settings_from_value(raw: serde_json::Value) -> Settings {
     let migrate_wheel = wheel_volume_needs_migration(&raw);
+    let migrate_pip = pip_defaults_need_migration(&raw);
     let mut s = decode_settings(raw);
     if migrate_wheel {
         s.video_wheel_volume = true;
     }
     s.video_wheel_volume_initialized = true;
+    if migrate_pip {
+        s.pip_always_on_top = true;
+        s.auto_pip = true;
+    }
+    s.pip_defaults_initialized = true;
     s
 }
 
@@ -1905,6 +1919,22 @@ mod settings_tests {
         assert!(is_blocked_channel("UCa", &s));
         assert!(!is_blocked_channel("UCb", &s));
         assert!(!is_blocked_channel("UCa", &Settings::default()));
+    }
+
+    #[test]
+    fn floating_miniplayer_defaults_on_and_migrates_once() {
+        let fresh = Settings::default();
+        assert!(fresh.pip_always_on_top && fresh.auto_pip && fresh.pip_defaults_initialized);
+        let legacy = serde_json::json!({"pip_always_on_top": false, "auto_pip": false, "hide_shorts": true});
+        assert!(pip_defaults_need_migration(&legacy));
+        let migrated = settings_from_value(legacy);
+        assert!(migrated.pip_always_on_top && migrated.auto_pip);
+        assert!(migrated.hide_shorts && migrated.pip_defaults_initialized);
+        let off = Settings { pip_always_on_top: false, auto_pip: false, ..migrated };
+        let saved = serde_json::to_value(off).unwrap();
+        assert!(!pip_defaults_need_migration(&saved));
+        let restored = settings_from_value(saved);
+        assert!(!restored.pip_always_on_top && !restored.auto_pip);
     }
 
     #[test]
