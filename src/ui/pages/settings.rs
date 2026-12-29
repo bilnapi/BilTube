@@ -10,6 +10,7 @@ enum Section {
     Appearance,
     General,
     Player,
+    Shortcuts,
     Premium,
     Tweaks,
     SponsorBlock,
@@ -24,6 +25,7 @@ const SECTIONS: &[(Section, &str, &str)] = &[
     (Section::Appearance, "Appearance", "palette"),
     (Section::General, "General", "settings"),
     (Section::Player, "Player", "circle-play"),
+    (Section::Shortcuts, "Keyboard shortcuts", "sliders-horizontal"),
     (Section::Premium, "Premium features", "sparkles"),
     (Section::Tweaks, "Tweaks", "sliders-horizontal"),
     (Section::SponsorBlock, "SponsorBlock & DeArrow", "shield-check"),
@@ -199,6 +201,7 @@ fn after_change(id: &str, window: &mut Window, cx: &mut App) {
         apply_theme(Some(window), cx);
         crate::player::controller::apply_settings(cx);
     }
+    if id == "performance-mode" { crate::ui::apply_performance_mode(cx); }
     crate::ui::app::refresh_all_pages(cx);
 }
 
@@ -730,7 +733,8 @@ impl SettingsPage {
     fn appearance(&self, cx: &mut Context<Self>) -> Div {
         let s = store::settings_snapshot();
         card(cx)
-            .child(stacked_row("Theme", "Choose light, dark, or follow your system", segmented("theme", &[("dark".to_string(), "Dark"), ("light".to_string(), "Light"), ("system".to_string(), "System")], s.theme.clone(), |s, v| s.theme = v, cx), cx))
+            .child(stacked_row("Theme", "Choose light, dark, AMOLED or follow your system", segmented("theme", &[("dark".to_string(), "Dark"), ("amoled".to_string(), "AMOLED"), ("light".to_string(), "Light"), ("system".to_string(), "System")], s.theme.clone(), |s, v| s.theme = v, cx), cx))
+            .child(row("Lightweight mode", "Temporarily disables ambient glow, hover previews, Shorts preloading, RGB animation, heatmap, smooth scrolling and native-size rendering without changing saved choices.", switch("performance-mode", s.performance_mode, |s, v| s.performance_mode = v, cx), cx))
             .child(row("Auto RGB", "Automatically cycle eight interface colors every three seconds", switch("rgb-cycle", s.rgb_cycle, |s, v| s.rgb_cycle = v, cx), cx))
             .child(stacked_row("Accent color", "The whole interface follows your chosen color", accent_swatches(s.accent, cx), cx))
             .child(stacked_row("Preview", "", appearance_preview(cx), cx))
@@ -885,6 +889,19 @@ impl SettingsPage {
                 switch("original-video-titles", s.original_video_titles, |s, v| s.original_video_titles = v, cx),
                 cx,
             ))
+    }
+
+    fn shortcuts(&self, cx: &mut Context<Self>) -> Div {
+        let s = store::settings_snapshot();
+        let choices = |normal: &'static str, alternate: &'static str| [(false, normal), (true, alternate)];
+        card(cx)
+            .child(row("Play / Pause", "Space always remains available", segmented("shortcut-pause", &choices("K", "P"), s.shortcut_pause_alt, |s, v| s.shortcut_pause_alt = v, cx), cx))
+            .child(row("Mute / Unmute", "", segmented("shortcut-mute", &choices("M", "U"), s.shortcut_mute_alt, |s, v| s.shortcut_mute_alt = v, cx), cx))
+            .child(row("Theater mode", "", segmented("shortcut-theater", &choices("T", "W"), s.shortcut_theater_alt, |s, v| s.shortcut_theater_alt = v, cx), cx))
+            .child(row("Miniplayer", "", segmented("shortcut-pip", &choices("I", "O"), s.shortcut_pip_alt, |s, v| s.shortcut_pip_alt = v, cx), cx))
+            .child(row("Fullscreen", "", div().text_sm().text_color(pal(cx).text2).child("F"), cx))
+            .child(row("Seek backward / forward", "", div().text_sm().text_color(pal(cx).text2).child("← / → · J / L"), cx))
+            .child(row("Volume", "", div().text_sm().text_color(pal(cx).text2).child("↑ / ↓"), cx))
     }
 
     fn player(&self, cx: &mut Context<Self>) -> Div {
@@ -1315,6 +1332,7 @@ impl SettingsPage {
                 }
                 cx.refresh_windows();
             }), cx))
+            .child(row("Session watch time", "Approximate playback time in this session only. Not uploaded or saved; excludes Incognito and disabled history.", div().flex().items_center().gap_2().child(div().text_sm().text_color(pal(cx).text).child(crate::ui::watch_session::label(cx))).child(pill("watch-session-refresh", Some("refresh-cw"), "Refresh", cx).on_click(cx.listener(|_, _, _, cx| cx.notify()))), cx))
             .child(row("Save watch history", "Kept on this computer, and in your YouTube history when connected in General", switch("he2", s.history_enabled, |s, v| s.history_enabled = v, cx), cx))
             .child(row("Save search history", "", switch("se", s.search_history_enabled, |s, v| s.search_history_enabled = v, cx), cx))
             .child(row("Clear search history", "", pill("csh", Some("trash-2"), "Clear", cx).on_click(|_, _, cx| {
@@ -1452,6 +1470,7 @@ impl Render for SettingsPage {
             Section::Appearance => this.appearance(cx),
             Section::General => this.general(cx),
             Section::Player => this.player(cx),
+            Section::Shortcuts => this.shortcuts(cx),
             Section::Premium => this.premium(cx),
             Section::Tweaks => this.tweaks(cx),
             Section::SponsorBlock => this.sponsorblock(cx),
@@ -1488,6 +1507,7 @@ impl Render for SettingsPage {
             Section::Appearance => self.appearance(cx),
             Section::General => self.general(cx),
             Section::Player => self.player(cx),
+            Section::Shortcuts => self.shortcuts(cx),
             Section::Premium => self.premium(cx),
             Section::Tweaks => self.tweaks(cx),
             Section::SponsorBlock => self.sponsorblock(cx),

@@ -9,8 +9,8 @@
 107 ICON "accent/ffa000.ico"
 
 1 VERSIONINFO
-FILEVERSION 1,2,20,0
-PRODUCTVERSION 1,2,20,0
+FILEVERSION 1,2,21,0
+PRODUCTVERSION 1,2,21,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -23,11 +23,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "BTube\0"
             VALUE "FileDescription", "BTube\0"
-            VALUE "FileVersion", "1.2.20\0"
+            VALUE "FileVersion", "1.2.21\0"
             VALUE "InternalName", "BTube\0"
             VALUE "OriginalFilename", "BTube.exe\0"
             VALUE "ProductName", "BTube\0"
-            VALUE "ProductVersion", "1.2.20\0"
+            VALUE "ProductVersion", "1.2.21\0"
         END
     END
     BLOCK "VarFileInfo"

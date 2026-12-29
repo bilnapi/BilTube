@@ -91,6 +91,8 @@ pub struct Player {
     pub time: f64,
     pub duration: f64,
     pub paused: bool,
+    /// Blocks pending autoplay after a sleep timer until a new play/resume.
+    pub(crate) sleep_paused: bool,
     pub buffering: bool,
     pub seeking: bool,
     cache_time: f64,
@@ -354,6 +356,7 @@ impl Player {
             time: 0.0,
             duration: 0.0,
             paused: true,
+            sleep_paused: false,
             buffering: false,
             seeking: false,
             cache_time: 0.0,
@@ -742,7 +745,7 @@ impl Player {
                         // Each change re-renders the whole watch page around the glow: follow
                         // the picture's colours about once a second, and only clear changes
                         let ambient_due = self.ambient.is_none() || self.ambient_at.elapsed() >= std::time::Duration::from_millis(900);
-                        if ambient_due && self.ambient_tick % 12 == 1 && store::settings_snapshot().ambient_mode {
+                        if ambient_due && self.ambient_tick % 12 == 1 && store::visual_effect(|s| s.ambient_mode) {
                             if let Some(c) = average_color(&f.data, f.width, f.height) {
                                 let changed = self.ambient.map(|o| (o.r - c.r).abs() + (o.g - c.g).abs() + (o.b - c.b).abs() > 0.08).unwrap_or(true);
                                 if changed {
@@ -833,7 +836,10 @@ impl Player {
                     }
                     ("duration", PropValue::Double(d)) => self.duration = d,
                     ("pause", PropValue::Flag(b)) => {
-                        self.update_paused(b);
+                        if self.sleep_paused && !b {
+                            if let Some(mpv) = &self.mpv { mpv.set_flag("pause", true); }
+                        }
+                        self.update_paused(b || self.sleep_paused);
                         self.frame_progress = None;
                     }
                     ("eof-reached", PropValue::Flag(b)) => {
@@ -903,6 +909,12 @@ impl Player {
         if self.loading || self.error.is_some() || self.eof {
             return;
         }
+        if self.sleep_paused {
+            self.eof = true;
+            self.finish_playback_history();
+            self.sync_idle(cx);
+            return;
+        }
         let live = video.is_live || self.streams.as_ref().is_some_and(|info| info.is_live);
         let position = self.mpv.as_ref().and_then(|mpv| mpv.get_f64("time-pos")).unwrap_or(self.time);
         // a live stream has no start to loop back to (youtube.com offers no Loop there)
@@ -956,7 +968,7 @@ impl Player {
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_secs(3)).await;
             let _ = this.update(cx, |p, cx| {
-                if p.load_serial == serial && p.queue_pos == Some(pos) && p.error.is_some() {
+                if !p.sleep_paused && p.load_serial == serial && p.queue_pos == Some(pos) && p.error.is_some() {
                     p.play_queue_index(pos + 1, cx);
                 }
             });
@@ -1333,6 +1345,7 @@ impl Player {
     }
 
     pub fn play(&mut self, video: VideoItem, start: Option<f64>, cx: &mut Context<Self>) {
+        self.sleep_paused = false;
         self.rotation = rotation_for_video(self.video.as_ref().map(|current| current.id.as_str()), &video.id, self.rotation);
         self.remember_played(&video);
         self.autoplay_next = None;
@@ -2051,6 +2064,7 @@ impl Player {
     }
 
     pub fn set_paused(&mut self, p: bool, cx: &mut App) {
+        if !p { self.sleep_paused = false; }
         if !p && store::settings_snapshot().resume_playback {
             if let Some(position) = self.updated_position_while_paused() {
                 self.seek_to(position);

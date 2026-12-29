@@ -81,7 +81,8 @@ pub fn clear() {
 }
 
 pub fn update(feed: &[VideoItem], quality: u32, audio_only: bool, ready: bool) {
-    let ahead = crate::store::settings_snapshot().shorts_preload.min(MAX_AHEAD) as usize;
+    let settings = crate::store::settings_snapshot();
+    let ahead = if settings.performance_mode { 0 } else { settings.shorts_preload.min(MAX_AHEAD) as usize };
     if ahead == 0 || feed.is_empty() {
         clear();
         return;

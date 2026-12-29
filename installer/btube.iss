@@ -1,10 +1,10 @@
 ﻿; LEGACY alternative installer, NOT compatible with the BTube Aurora auto-update channel. Use BUILD_BTUBE.cmd / NSIS for official releases.
 ; BTube installer (Inno Setup 6)
-; Build:  ISCC.exe /DAppVersion=1.2.20 installer\btube.iss
+; Build:  ISCC.exe /DAppVersion=1.2.21 installer\btube.iss
 ; Needs a release build in target\release and libmpv-2.dll in third_party\mpv.
 
 #ifndef AppVersion
-  #define AppVersion "1.2.20"
+  #define AppVersion "1.2.21"
 #endif
 #define AppName "BTube"
 #define AppExe "btube.exe"

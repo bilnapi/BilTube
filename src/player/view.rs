@@ -333,6 +333,7 @@ enum Menu {
     Rotation,
     AudioOnly,
     Ambient,
+    SleepTimer,
     Annotations,
     /// Subtitles/CC > Options: how captions look
     CaptionOptions,
@@ -623,7 +624,7 @@ impl Render for PlayerView {
         let scale = window.scale_factor();
         let view = cx.entity().downgrade();
         let settings = store::settings_snapshot();
-        let full_resolution = settings.full_resolution;
+        let full_resolution = settings.visual_effect(settings.full_resolution);
         let aspect = aspect::Mode::parse(&settings.aspect_mode);
         let full_height = settings.theater_mode
             && settings.theater_full_height
@@ -1685,7 +1686,11 @@ pub(crate) fn expand_button(player: Entity<Player>) -> impl IntoElement {
 
 /// youtube.com's tooltip on a player button: what it does and its key.
 fn control_tip(label: &'static str, key: &'static str) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
-    move |window, cx| component::tooltip::Tooltip::new(format!("{} ({key})", translate(label))).build(window, cx)
+    move |window, cx| {
+        let preferences = store::settings_snapshot();
+        let key = preferences.shortcut_display(key);
+        component::tooltip::Tooltip::new(format!("{} ({key})", translate(label))).build(window, cx)
+    }
 }
 
 /// A speed for display: "2x", "1.25x", "0.5x".
@@ -2026,7 +2031,7 @@ impl PlayerView {
         let has_captions = pl.streams.as_ref().map(|s| !s.captions.is_empty()).unwrap_or(false);
         let storyboard = pl.storyboard.clone();
         let st = store::settings_snapshot();
-        let heatmap = if st.show_heatmap { pl.heatmap.clone() } else { Vec::new() };
+        let heatmap = if st.visual_effect(st.show_heatmap) { pl.heatmap.clone() } else { Vec::new() };
         let jump_to = if st.jump_ahead && !self.mini { pl.jump_ahead_target() } else { None };
         let has_next = pl.queue_pos.map(|i| i + 1 < pl.queue.len()).unwrap_or(false)
             || crate::player::controller::player(cx) == self.player && crate::ui::app::has_autoplay_next(cx);
@@ -2818,6 +2823,11 @@ impl PlayerView {
                             .child(row("m-rotation".into(), Some("rotate-cw"), translate("Video rotation").into(), Some(format!("{}°", pl.rotation)), false).on_click(cx.listener(|t, _, _, cx| { t.menu = Some(Menu::Rotation); cx.notify() })))
                     })
                     .child({
+                        let value = crate::ui::sleep_timer::status(cx);
+                        row("m-sleep".into(), Some("clock"), translate("Sleep timer").into(), Some(value), false)
+                            .on_click(cx.listener(|t, _, _, cx| { t.menu = Some(Menu::SleepTimer); cx.notify() }))
+                    })
+                    .child({
                         let ambient = store::settings_snapshot().ambient_mode;
                         row("m-amb".into(), Some("sun"), translate("Ambient mode").into(), Some(translate(if ambient { "On" } else { "Off" }).into()), false)
                             .on_click(cx.listener(|t, _, _, cx| { t.menu = Some(Menu::Ambient); cx.notify() }))
@@ -2836,6 +2846,20 @@ impl PlayerView {
                     .child(row("m-c".into(), Some("captions"), translate("Subtitles/CC").into(), Some(caption), false).on_click(cx.listener(|t, _, _, cx| { t.menu = Some(Menu::Captions); cx.notify() })))
                     .child(row("m-s".into(), Some("gauge"), translate("Playback speed").into(), Some(speed_label(speed)), false).on_click(cx.listener(|t, _, _, cx| { t.menu = Some(Menu::Speed); cx.notify() })))
                     .child(row("m-q".into(), Some("sliders-horizontal"), translate("Quality").into(), Some(q), false).on_click(cx.listener(|t, _, _, cx| { t.menu = Some(Menu::Quality); cx.notify() })));
+            }
+            Menu::SleepTimer => {
+                panel = panel.child(header("Sleep timer", Menu::Main, cx));
+                panel = panel.child(div().px_4().py_2().text_xs().text_color(hsla(0., 0., 1., 0.7)).child(translate("Pauses all playing tabs when time is up").to_string()));
+                let active = crate::ui::sleep_timer::active(cx);
+                for minutes in [0u64, 5, 15, 30, 60, 90, 120] {
+                    let label = if minutes == 0 { translate("Off").to_string() } else { crate::i18n::format("{0} min", &[&minutes]) };
+                    panel = panel.child(row(SharedString::from(format!("sleep-{minutes}")), None, label, None, minutes == 0 && !active)
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            crate::ui::sleep_timer::set(minutes, cx);
+                            this.menu = None;
+                            cx.notify();
+                        })));
+                }
             }
             Menu::Quality => {
                 let cur = pl.quality;

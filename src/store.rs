@@ -47,6 +47,12 @@ pub struct Settings {
     pub app_language: AppLanguage,
     pub accent: u32,
     pub rgb_cycle: bool,
+    /// Reversible profile: temporarily suppress expensive visual/background features.
+    pub performance_mode: bool,
+    pub shortcut_pause_alt: bool,
+    pub shortcut_mute_alt: bool,
+    pub shortcut_theater_alt: bool,
+    pub shortcut_pip_alt: bool,
     pub start_page: String,
     pub minimize_to_tray: bool,
     pub grid_columns: u32,
@@ -218,6 +224,74 @@ pub struct Settings {
     pub delete_installer_after_update: bool,
 }
 
+impl Settings {
+    /// Only suppress optional workload. Stored choices stay intact when the profile is off.
+    pub fn visual_effect(&self, enabled: bool) -> bool {
+        enabled && !self.performance_mode
+    }
+
+    pub fn shortcut_display<'a>(&self, canonical: &'a str) -> &'a str {
+        match canonical {
+            "k" if self.shortcut_pause_alt => "p",
+            "m" if self.shortcut_mute_alt => "u",
+            "t" if self.shortcut_theater_alt => "w",
+            "i" if self.shortcut_pip_alt => "o",
+            _ => canonical,
+        }
+    }
+
+    /// Resolve only unmodified playback keys, after text-entry and global accelerators.
+    /// Alternate pairs are disjoint, so settings cannot assign the same key twice.
+    pub fn playback_key<'a>(&self, key: &'a str, shift: bool) -> &'a str {
+        if shift { return key; }
+        for canonical in ["k", "m", "t", "i"] {
+            let assigned = self.shortcut_display(canonical);
+            if key == assigned { return canonical; }
+            if key == canonical { return ""; }
+        }
+        key
+    }
+}
+
+#[cfg(test)]
+mod performance_profile_tests {
+    use super::Settings;
+    #[test]
+    fn lightweight_is_opt_in_and_does_not_erase_preferences() {
+        let mut s = Settings::default();
+        assert!(!s.performance_mode);
+        s.ambient_mode = true;
+        s.performance_mode = true;
+        assert!(!s.visual_effect(s.ambient_mode));
+        assert!(s.ambient_mode);
+        s.performance_mode = false;
+        assert!(s.visual_effect(s.ambient_mode));
+    }
+    #[test]
+    fn shortcuts_are_disjoint_and_shift_is_preserved() {
+        let mut s = Settings::default();
+        assert_eq!(s.playback_key("k", false), "k");
+        assert_eq!(s.playback_key("p", false), "p");
+        s.shortcut_pause_alt = true;
+        s.shortcut_mute_alt = true;
+        s.shortcut_theater_alt = true;
+        s.shortcut_pip_alt = true;
+        for (alternate, canonical) in [("p","k"), ("u","m"), ("w","t"), ("o","i")] {
+            assert_eq!(s.playback_key(alternate, false), canonical);
+            assert_eq!(s.playback_key(canonical, false), "");
+            assert_eq!(s.playback_key(alternate, true), alternate);
+            assert_eq!(s.shortcut_display(canonical), alternate);
+        }
+    }
+    #[test]
+    fn older_profiles_keep_default_keys_and_normal_mode() {
+        let s: Settings = serde_json::from_str(r#"{"theme":"dark"}"#).unwrap();
+        assert!(!s.performance_mode);
+        assert_eq!(s.shortcut_display("k"), "k");
+        assert_eq!(s.shortcut_display("m"), "m");
+    }
+}
+
 impl Default for Settings {
     fn default() -> Self {
         let mut sb = HashMap::new();
@@ -234,6 +308,11 @@ impl Default for Settings {
             app_language: AppLanguage::Vietnamese,
             accent: 0x8B50EF,
             rgb_cycle: false,
+            performance_mode: false,
+            shortcut_pause_alt: false,
+            shortcut_mute_alt: false,
+            shortcut_theater_alt: false,
+            shortcut_pip_alt: false,
             start_page: "home".into(),
             minimize_to_tray: false,
             grid_columns: 0,
@@ -469,6 +548,11 @@ fn normalize_settings(s: &mut Settings) {
 
 pub fn settings_snapshot() -> Arc<Settings> {
     settings_lock().read().clone()
+}
+
+pub fn visual_effect(f: impl FnOnce(&Settings) -> bool) -> bool {
+    let s = settings_snapshot();
+    s.visual_effect(f(&s))
 }
 
 static HISTORY_RECORDING_REVISION: AtomicU64 = AtomicU64::new(0);

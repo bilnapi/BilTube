@@ -621,7 +621,7 @@ impl Render for QuickAppearance {
             );
         }
         let mut modes = div().flex().gap_1();
-        for (mode, label) in [("dark", "Dark"), ("light", "Light"), ("system", "System")] {
+        for (mode, label) in [("dark", "Dark"), ("amoled", "AMOLED"), ("light", "Light"), ("system", "System")] {
             let selected = current.theme == mode;
             modes = modes.child(div().id(SharedString::from(format!("quick-mode-{mode}")))
                 .flex_1().h_9().flex().items_center().justify_center()
@@ -652,6 +652,19 @@ impl Render for QuickAppearance {
                 }))
             .child(colors)
             .child(modes)
+            .child(div().id("quick-performance").flex().items_center().gap_2().h_10().px_2()
+                .rounded_lg().bg(if current.performance_mode { p.accent.opacity(0.15) } else { p.surface })
+                .cursor_pointer().hover(move |d| d.bg(p.hover))
+                .child(icon("gauge").size_4().text_color(p.accent))
+                .child(div().flex_1().text_sm().child(t("Lightweight mode")))
+                .when(current.performance_mode, |d| d.child(icon("check").size_4().text_color(p.accent)))
+                .on_click(move |_, window, cx| {
+                    cx.set_global(OpenMenu(None));
+                    store::update_settings(|s| s.performance_mode = !s.performance_mode);
+                    apply_theme(Some(window), cx);
+                    super::apply_performance_mode(cx);
+                    refresh_all_pages(cx);
+                }))
     }
 }
 
@@ -1673,13 +1686,14 @@ impl AppView {
             return;
         }
         let p = playback.read(cx);
+        if p.sleep_paused { return; }
         let (Some(next), Some(finished)) = (p.autoplay_next.clone(), p.video.as_ref().map(|v| v.id.clone())) else { return };
         toast(cx, tf!("Up next: {0}", next.title));
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(std::time::Duration::from_millis(1500)).await;
             let _ = this.update(cx, |this, cx| {
                 let p = playback.read(cx);
-                let still_ended = player(cx) == playback && p.eof && p.video.as_ref().is_some_and(|v| v.id == finished);
+                let still_ended = !p.sleep_paused && player(cx) == playback && p.eof && p.video.as_ref().is_some_and(|v| v.id == finished);
                 if still_ended && !matches!(this.route, Route::Watch { .. } | Route::Shorts(_)) {
                     crate::ui::pages::watch::play_in_mini_player(playback.clone(), next, cx);
                 }
@@ -1832,7 +1846,7 @@ impl AppView {
                     let paused = std::mem::take(&mut *paused_by_us.borrow_mut());
                     for player in paused.into_iter().filter_map(|player| player.upgrade()) {
                         player.update(cx, |p, cx| {
-                            if p.video.is_some() { p.set_paused(false, cx); }
+                            if p.video.is_some() && !p.sleep_paused { p.set_paused(false, cx); }
                         });
                     }
                 }
@@ -1891,7 +1905,8 @@ impl AppView {
             loop {
                 cx.background_executor().timer(std::time::Duration::from_secs(3)).await;
                 if rgb_window.update(cx, |_, window, cx| {
-                    if store::settings_snapshot().rgb_cycle && window.is_visible() && !window_minimized(window) {
+                    super::watch_session::sample(cx);
+                    if store::visual_effect(|s| s.rgb_cycle) && window.is_visible() && !window_minimized(window) {
                         i = (i + 1) % ACCENT_PRESETS.len();
                         apply_rgb_step(ACCENT_PRESETS[i].0, cx);
                         refresh_all_pages(cx);
@@ -3607,7 +3622,9 @@ impl AppView {
         if p.read(cx).video.is_none() {
             return;
         }
-        let step = store::settings_snapshot().seek_step;
+        let preferences = store::settings_snapshot();
+        let step = preferences.seek_step;
+        let k = preferences.playback_key(k, m.shift);
         let playback_key = match ev.keystroke.key_char.as_deref() {
             Some(key @ ("-" | "+" | "<" | ">")) => key,
             _ => k,

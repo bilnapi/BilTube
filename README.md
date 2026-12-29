@@ -3,6 +3,8 @@
 </p>
 
 <h1 align="center">BTube</h1>
+
+> **1.2.21 — nhánh thử nghiệm, chưa phát hành.** Thêm chủ đề AMOLED, chế độ máy yếu có thể bật/tắt, hẹn giờ tạm dừng các tab đang phát, tùy chỉnh bốn phím phát/tiếng/rạp phim/mini player và thống kê thời gian xem phiên hiện tại (chỉ trên máy). Cinema Mode, PIP và RGB đã có từ phiên bản trước. Tải bản ổn định 1.2.20 ở bên dưới. Kiểm thử Windows trước khi phát hành.
 <p align="center"><strong>Trình phát video cho Windows · Tiếng Việt · Cá nhân hóa · Tự động cập nhật</strong></p>
 
 <p align="center">

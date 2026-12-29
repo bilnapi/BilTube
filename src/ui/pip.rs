@@ -318,11 +318,13 @@ impl PipView {
             close(window, cx);
             return;
         }
+        let preferences = crate::store::settings_snapshot();
+        let k = preferences.playback_key(k, m.shift);
         let key = match ev.keystroke.key_char.as_deref() {
             Some(c @ ("-" | "+" | "<" | ">")) => c,
             _ => k,
         };
-        let step = crate::store::settings_snapshot().seek_step;
+        let step = preferences.seek_step;
         let handled = self.player.update(cx, |pl, cx| {
             if pl.video.is_none() {
                 return false;

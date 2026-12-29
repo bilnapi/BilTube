@@ -1,4 +1,4 @@
-BTube 1.2.20 | Windows 10/11 x64
+BTube 1.2.21 | Windows 10/11 x64
 
 Đổi toàn bộ thương hiệu hiển thị, tên EXE, bộ cài và icon theo màu giao diện thành BTube. Giữ nguyên chức năng 1.2.19, QR hỗ trợ Zalo và mua VIP.
 
@@ -8,11 +8,11 @@ BTube 1.2.20 | Windows 10/11 x64
 - Dùng thử 72 giờ, VIP vĩnh viễn theo mã máy, giá 200.000đ. Internet cần thiết để xác thực định kỳ. QR chuyển khoản không tự kích hoạt VIP.
 - Nhóm hỗ trợ: https://zalo.me/g/tjqre6y4zhpftuk0lnmm
 
-BUILD: chạy BUILD_BTUBE.cmd sau khi cài Rust stable x64 MSVC, VS Build Tools C++, NSIS và bổ sung runtime DLL. Dùng BTUBE_LICENSE_URL và BTUBE_LEASE_PUBLIC_KEY hiện có. Không tạo khóa mới. Bộ cài BTube_1.2.20_Setup.exe và bản sao BilTube_1.2.20_Setup.exe nằm trong dist.
+BUILD: chạy BUILD_BTUBE.cmd sau khi cài Rust stable x64 MSVC, VS Build Tools C++, NSIS và bổ sung runtime DLL. Dùng BTUBE_LICENSE_URL và BTUBE_LEASE_PUBLIC_KEY hiện có. Không tạo khóa mới. Bộ cài BTube_1.2.21_Setup.exe và bản sao BilTube_1.2.21_Setup.exe nằm trong dist.
 
 Cloudflare: thêm SHA256 của dist/stage-btube/BTube.exe vào APP_SHA256, giữ các hash cũ. Không đổi khóa, database D1 hay Worker.
 
-Release v1.2.20: đính kèm cả hai tên bộ cài (cùng nội dung) để Auto Update của bản cũ nhận bản 1.2.20. Giữ repo bilnapi/BilTube và các release cũ. Kiểm thử thực tế trước khi phát hành.
+Release v1.2.21: đính kèm cả hai tên bộ cài (cùng nội dung) để Auto Update của bản cũ nhận bản 1.2.21. Giữ repo bilnapi/BilTube và các release cũ. Kiểm thử thực tế trước khi phát hành.
 
 Thống kê chỉ hoạt động khi đồng ý và có thể tắt trong Cài đặt > Quyền riêng tư. Không gửi tài khoản, tên máy hoặc lịch sử xem.
 

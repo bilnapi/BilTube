@@ -7,6 +7,8 @@ pub mod music;
 pub mod pages;
 pub mod pip;
 pub mod slot;
+pub mod sleep_timer;
+pub mod watch_session;
 pub mod transcript_menu;
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 mod topbar_drag;
@@ -86,6 +88,18 @@ impl Pal {
         self.surface2
     }
 
+    fn amoled(mut self, enabled: bool, accent: u32) -> Self {
+        if enabled {
+            self.bg = rgb(0x000000).into();
+            self.surface = rgb(0x0a0a0a).into();
+            self.surface2 = rgb(blend_rgb(0x141414, accent, 0.06)).into();
+            self.hover = rgb(blend_rgb(0x242424, accent, 0.10)).into();
+            self.border = rgb(0x292929).into();
+            self.chip = self.surface2;
+        }
+        self
+    }
+
     pub fn new(dark: bool, accent: u32) -> Self {
         let shade = |base, amount| Hsla::from(rgb(blend_rgb(base, accent, amount)));
         if dark {
@@ -147,7 +161,7 @@ pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
         "system" => window.as_ref().map(|w| matches!(w.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark)).unwrap_or(true),
         _ => true,
     };
-    let p = Pal::new(dark, s.accent);
+    let p = Pal::new(dark, s.accent).amoled(s.theme == "amoled", s.accent);
     cx.set_global(p);
     let rem = rem_size_for_scale(s.ui_scale);
     gpui_kit::component::Theme::change(
@@ -167,13 +181,21 @@ pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
 
 /// Live RGB changes only the in-memory palette; no per-tick disk writes or icon replacement.
 pub fn apply_rgb_step(accent: u32, cx: &mut App) {
-    let p = Pal::new(pal(cx).dark, accent);
+    let p = Pal::new(pal(cx).dark, accent).amoled(crate::store::settings_snapshot().theme == "amoled", accent);
     cx.set_global(p);
     gpui_kit::component::Theme::update(cx, |t| {
         t.caret = p.accent;
         t.ring = p.accent;
         t.selection = p.accent.opacity(0.35);
     });
+}
+
+pub fn apply_performance_mode(cx: &mut App) {
+    if crate::store::settings_snapshot().performance_mode {
+        crate::player::preview::stop(cx);
+        crate::player::shorts_preload::clear();
+        widgets::stop_glides();
+    }
 }
 
 pub fn set_rgb_cycle(enabled: bool, window: &mut Window, cx: &mut App) {

@@ -1023,5 +1023,22 @@
   "The whole interface follows your chosen color": "Toàn bộ giao diện đổi theo màu bạn chọn",
   "Discover": "Khám phá",
   "Auto RGB": "RGB tự đổi màu",
-  "Automatically cycle eight interface colors every three seconds": "Tự luân phiên 8 màu giao diện mỗi 3 giây"
+  "Automatically cycle eight interface colors every three seconds": "Tự luân phiên 8 màu giao diện mỗi 3 giây",
+  "Lightweight mode": "Chế độ máy yếu",
+  "Temporarily disables ambient glow, hover previews, Shorts preloading, RGB animation, heatmap, smooth scrolling and native-size rendering without changing saved choices.": "Tạm tắt viền sáng, xem trước khi rê chuột, tải trước Shorts, RGB, biểu đồ xem lại, cuộn mượt và render nguyên kích thước; giữ nguyên tùy chọn đã lưu.",
+  "Choose light, dark, AMOLED or follow your system": "Chọn sáng, tối, AMOLED hoặc theo hệ thống",
+  "AMOLED": "AMOLED",
+  "Keyboard shortcuts": "Phím tắt",
+  "Play / Pause": "Phát / Tạm dừng",
+  "Space always remains available": "Phím Space luôn sử dụng được",
+  "Mute / Unmute": "Tắt / Bật tiếng",
+  "Seek backward / forward": "Tua lùi / Tua tới",
+  "Sleep timer": "Hẹn giờ dừng phát",
+  "Pauses all playing tabs when time is up": "Tạm dừng mọi tab đang phát khi hết giờ",
+  "{0} min remaining": "Còn {0} phút",
+  "Sleep timer cancelled": "Đã hủy hẹn giờ",
+  "Sleep timer: {0} min": "Hẹn giờ dừng phát: {0} phút",
+  "Sleep timer ended. Playback paused.": "Hết giờ. Đã tạm dừng phát.",
+  "Session watch time": "Thời gian xem phiên này",
+  "Approximate playback time in this session only. Not uploaded or saved; excludes Incognito and disabled history.": "Thời gian phát ước tính trong phiên hiện tại. Không gửi lên mạng, không lưu khi tắt app; không tính lúc ẩn danh hoặc tắt lịch sử."
 }

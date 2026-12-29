@@ -77,7 +77,7 @@ pub fn scroll_viewport<H: PageScrollHandle + Clone + 'static, E: IntoElement>(
     let shared: Rc<dyn PageScrollHandle> = Rc::new(handle.clone());
     ACTIVE_PAGE.with(|a| *a.borrow_mut() = Some((id, shared.clone())));
     let settings = crate::store::settings_snapshot();
-    let smooth = settings.smooth_scrolling;
+    let smooth = settings.visual_effect(settings.smooth_scrolling);
     if !smooth {
         // forget a glide that was in flight when the setting was turned off
         GLIDES.with(|g| g.borrow_mut().remove(id));
@@ -340,7 +340,7 @@ pub fn scroll_page_key(key: &str, shift: bool, window: &mut Window) -> bool {
         _ => return false,
     };
     let now: f32 = handle.offset().y.into();
-    if crate::store::settings_snapshot().smooth_scrolling {
+    if crate::store::visual_effect(|s| s.smooth_scrolling) {
         GLIDES.with(|g| {
             let mut g = g.borrow_mut();
             let st = g.entry(id).or_insert(Glide { shown: now, target: now, last: std::time::Instant::now(), precise: false, wheel: None });

@@ -192,7 +192,7 @@ impl WatchPage {
                 // video again, so only do it when the glow is actually shown (#307, #332)
                 PlayerEvent::Ambient => {
                     let s = store::settings_snapshot();
-                    if s.ambient_mode && !s.theater_mode && !cx.global::<UiState>().fullscreen && !crate::ui::music::on(cx) {
+                    if s.visual_effect(s.ambient_mode) && !s.theater_mode && !cx.global::<UiState>().fullscreen && !crate::ui::music::on(cx) {
                         cx.notify();
                     }
                 }
@@ -656,7 +656,7 @@ impl WatchPage {
 
     fn on_ended(&mut self, cx: &mut Context<Self>) {
         let playing = self.player.read(cx);
-        if self.player != player(cx) || playing.video.as_ref().is_none_or(|video| video.id != self.id) {
+        if playing.sleep_paused || self.player != player(cx) || playing.video.as_ref().is_none_or(|video| video.id != self.id) {
             return;
         }
         // another page is open and the video plays in the mini player: the app plays
@@ -685,7 +685,7 @@ impl WatchPage {
                 cx.background_executor().timer(std::time::Duration::from_millis(1500)).await;
                 let _ = cx.update(|cx| {
                     let p = playback.read(cx);
-                    let still_ended = player(cx) == playback && p.eof && p.video.as_ref().is_some_and(|video| video.id == finished);
+                    let still_ended = !p.sleep_paused && player(cx) == playback && p.eof && p.video.as_ref().is_some_and(|video| video.id == finished);
                     if still_ended {
                         // not `active_window`: that is None while the app is minimized, in the
                         // tray or behind another window, and autoplay must still go on (#316)
@@ -2344,7 +2344,7 @@ impl Render for WatchPage {
             .children(queue_panel)
             .children(related);
         // ambient mode: a soft glow in the picture's colours around the player
-        let glow = (!theater && settings.ambient_mode)
+        let glow = (!theater && settings.visual_effect(settings.ambient_mode))
             .then(|| crate::player::controller::player(cx).read(cx).ambient)
             .flatten()
             .map(|c| {

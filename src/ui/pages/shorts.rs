@@ -87,7 +87,7 @@ impl ShortsPage {
             if matches!(ev, PlayerEvent::PlaybackReadyChanged) {
                 cx.notify();
             }
-            if matches!(ev, PlayerEvent::Ended) && store::settings_snapshot().shorts_autoadvance {
+            if matches!(ev, PlayerEvent::Ended) && !pl.read(cx).sleep_paused && store::settings_snapshot().shorts_autoadvance {
                 if this.list.get(this.idx).zip(pl.read(cx).video.as_ref()).is_some_and(|(short, playing)| short.id == playing.id) {
                     this.step(1, cx);
                 }

@@ -1498,7 +1498,7 @@ pub fn pick_formats<'a>(
     let st = crate::store::settings_snapshot();
     // "Enhanced bitrate": the highest-bitrate stream at the chosen resolution, whatever its codec
     // (within the preferred codec, when one is chosen)
-    let enhanced = st.enhanced_bitrate;
+    let enhanced = st.visual_effect(st.enhanced_bitrate);
     let video = info
         .video
         .iter()
