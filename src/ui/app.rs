@@ -1258,8 +1258,7 @@ mod watch_page_live {
         Some(unsafe { (IsWindowVisible(hwnd) != 0, IsIconic(hwnd) != 0) })
     }
 
-    /// #308: the picture-in-picture window stays on screen when the main window is
-    /// minimized (as automatic picture-in-picture expects).
+    /// Ordinary minimize must not open PiP; explicitly opened PiP stays on screen.
     #[::core::prelude::v1::test]
     #[ignore = "starts native windows and plays a public YouTube video"]
     fn picture_in_picture_stays_when_the_main_window_is_minimized() {
@@ -1270,6 +1269,13 @@ mod watch_page_live {
                 cx.background_executor().timer(Duration::from_millis(150)).await;
                 if cx.update(|cx| p.read(cx).time > 5.5) { break; }
             }
+            anyhow::ensure!(cx.update(|cx| p.read(cx).time > 5.5), "video never began playing");
+            window.update(cx, |_, w, _| w.minimize_window())?;
+            cx.background_executor().timer(Duration::from_millis(1200)).await;
+            anyhow::ensure!(window.update(cx, |_, w, _| hwnd_state(w))?.is_some_and(|m| m.1), "main did not minimize");
+            anyhow::ensure!(cx.update(|cx| crate::ui::pip::handle(cx)).is_none(), "ordinary minimize unexpectedly opened PiP");
+            window.update(cx, |_, w, _| restore_window(w))?;
+            cx.background_executor().timer(Duration::from_millis(800)).await;
             cx.update(|cx| crate::ui::pip::open(cx));
             cx.background_executor().timer(Duration::from_millis(800)).await;
             let pip = cx.update(|cx| crate::ui::pip::handle(cx)).ok_or_else(|| anyhow::anyhow!("no picture-in-picture window"))?;
@@ -1817,13 +1823,7 @@ impl AppView {
             let paused_by_us = std::rc::Rc::new(std::cell::RefCell::new(Vec::<WeakEntity<Player>>::new()));
             move |vis, window, cx| {
                 crate::idle_inhibit::set_main_visible(cx, vis.is_visible());
-                // automatic picture-in-picture on minimize (deferred: it opens or closes
-                // another window); its player keeps playing below
-                let minimized = !vis.is_visible() && window_minimized(window);
-                let auto_pip = minimized.then(|| crate::ui::pip::auto_pip_player(cx)).flatten();
-                if minimized || vis.is_visible() {
-                    cx.defer(move |cx| crate::ui::pip::main_window_minimized(minimized, cx));
-                }
+                // Ordinary minimize never creates a floating player.
                 // minimized or in the tray, nobody sees the video: stop decoding it (audio
                 // and a picture-in-picture window go on). Only when Windows says minimized:
                 // elsewhere "not visible" can also mean covered by another window.
@@ -1835,7 +1835,7 @@ impl AppView {
                     if store::settings_snapshot().background_play || !window_minimized(window) {
                         return;
                     }
-                    let pip = crate::ui::pip::owner(cx).or(auto_pip);
+                    let pip = crate::ui::pip::owner(cx);
                     for player in tab_players(cx) {
                         let playback = player.read(cx);
                         if pip.as_ref() == Some(&player) || playback.paused || playback.video.is_none() { continue; }

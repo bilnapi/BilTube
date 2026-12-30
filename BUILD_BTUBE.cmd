@@ -7,7 +7,7 @@ if not defined BTUBE_LEASE_PUBLIC_KEY set "BTUBE_LEASE_PUBLIC_KEY=%BILTUBE_LEASE
 if not defined BTUBE_LICENSE_URL (echo Set BTUBE_LICENSE_URL to the HTTPS Worker /v1/check endpoint. & pause & exit /b 1)
 if not defined BTUBE_LEASE_PUBLIC_KEY (echo Set BTUBE_LEASE_PUBLIC_KEY to the separate online public key. & pause & exit /b 1)
 echo ====================================================
-echo   BTube 1.2.21 - Windows 10/11 x64
+echo   BTube 1.2.22 - Windows 10/11 x64
 echo   BUILD SOURCE - create real Windows installer
 echo ====================================================
 if /i "%PROCESSOR_ARCHITECTURE%"=="x86" if not defined PROCESSOR_ARCHITEW6432 goto :arch
@@ -56,12 +56,12 @@ for %%F in (THIRD_PARTY_NOTICE.txt RUST_DEPENDENCY_NOTICES.txt GPL-2.0.txt GPL-3
  copy /y "installer\notices\%%F" "%STAGE%\%%F" >nul || goto :error
 )
 powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $c=$env:CARGO_HOME; if(-not $c){$c=Join-Path $env:USERPROFILE '.cargo'}; $q=Get-ChildItem (Join-Path $c 'registry\src\*\qrcode-0.14.1\LICENSE*') -File; if(-not $q){throw 'qrcode license files missing'}; $out=Join-Path $env:STAGE 'THIRD_PARTY_NOTICE.txt'; [IO.File]::AppendAllText($out,[Environment]::NewLine+'qrcode 0.14.1 - MIT OR Apache-2.0'+[Environment]::NewLine); foreach($f in $q){[IO.File]::AppendAllText($out,[Environment]::NewLine+$f.Name+[Environment]::NewLine+[IO.File]::ReadAllText($f.FullName)+[Environment]::NewLine)}" || goto :error
-"%NSIS%" /INPUTCHARSET UTF8 /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BTube_1.2.21_Setup.exe" "installer\btube.nsi" || goto :error
-if not exist "dist\BTube_1.2.21_Setup.exe" goto :error
+"%NSIS%" /INPUTCHARSET UTF8 /V2 "/DSTAGE_DIR=%STAGE%" "/DOUTPUT_EXE=%CD%\dist\BTube_1.2.22_Setup.exe" "installer\btube.nsi" || goto :error
+if not exist "dist\BTube_1.2.22_Setup.exe" goto :error
 echo.
-copy /y "dist\BTube_1.2.21_Setup.exe" "dist\BilTube_1.2.21_Setup.exe" >nul || goto :error
-echo SUCCESS: dist\BTube_1.2.21_Setup.exe
-echo Compatibility copy for existing clients: dist\BilTube_1.2.21_Setup.exe
+copy /y "dist\BTube_1.2.22_Setup.exe" "dist\BilTube_1.2.22_Setup.exe" >nul || goto :error
+echo SUCCESS: dist\BTube_1.2.22_Setup.exe
+echo Compatibility copy for existing clients: dist\BilTube_1.2.22_Setup.exe
 explorer "%~dp0dist"
 pause
 exit /b 0

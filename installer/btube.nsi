@@ -15,10 +15,10 @@ InstallDir "$LOCALAPPDATA\Programs\BTube"
 InstallDirRegKey HKCU "Software\BilTubeAuroraPreview" "InstallDir"
 RequestExecutionLevel user
 SetCompressor zlib
-VIProductVersion "1.2.21.0"
+VIProductVersion "1.2.22.0"
 VIAddVersionKey "ProductName" "BTube"
 VIAddVersionKey "FileDescription" "BTube Setup"
-VIAddVersionKey "FileVersion" "1.2.21"
+VIAddVersionKey "FileVersion" "1.2.22"
 VIAddVersionKey "LegalCopyright" "BTube | Stream Tube (MIT): Avaneesh Inamdar"
 VIAddVersionKey "CompanyName" "BTube"
 !define MUI_ICON "..\assets\btube.ico"
@@ -160,7 +160,7 @@ Section "BTube"
   CreateShortcut "$SMPROGRAMS\BTube.lnk" "$INSTDIR\BTube.exe" "" "$INSTDIR\BTube.ico"
   WriteRegStr HKCU "Software\BilTubeAuroraPreview" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayName" "BTube"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.21"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayVersion" "1.2.22"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "DisplayIcon" "$INSTDIR\BTube.exe,0"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\BilTubeAuroraPreview" "NoModify" 1
