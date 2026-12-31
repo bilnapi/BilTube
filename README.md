@@ -113,27 +113,5 @@ Nếu BTube hữu ích với bạn, bạn có thể ủng hộ Tuấn Bil để 
 
 ---
 
-## Dành cho nhà phát triển
-
-<details>
-<summary><strong>Mã nguồn và hướng dẫn build BTube 1.2.20</strong></summary>
-
-- [Mã nguồn tương ứng bản phát hành 1.2.20](https://github.com/bilnapi/BilTube/tree/v1.2.20)
-- [Nhánh phát triển BTube](https://github.com/bilnapi/BilTube/tree/btube-v1.2.20-rebrand)
-- [Runtime DLL](https://github.com/bilnapi/BilTube/tree/v1.2.20/third_party/RUNTIME.md)
-- [Cấu hình bản quyền online](https://github.com/bilnapi/BilTube/tree/v1.2.20/license-server/README.md)
-- [Hướng dẫn VietQR](https://github.com/bilnapi/BilTube/tree/v1.2.20/license-server/VIETQR.md)
-
-Cài Rust stable x64 MSVC, Visual Studio Build Tools và NSIS; bổ sung runtime DLL và cấu hình biến môi trường bản quyền hiện có, rồi chạy `BUILD_BTUBE.cmd` trong mã nguồn 1.2.20. Xem [hướng dẫn đầy đủ](https://github.com/bilnapi/BilTube/tree/v1.2.20/DOC_TRUOC.txt).
-
-</details>
-
-<details>
-<summary><strong>Phát hành và tương thích cập nhật</strong></summary>
-
-Bản 1.2.20 có hai tên bộ cài cùng SHA-256 để máy sử dụng tên cũ có thể tự động cập nhật. Giữ các bản phát hành cầu nối, dữ liệu và định danh bản quyền tương thích. Không đưa khóa bí mật hoặc dữ liệu người dùng vào Git.
-
-</details>
-
 <p align="center"><img src="docs/media/btube-logo.png" width="62" alt="BTube"></p>
 <p align="center"><strong>BTube · Phát triển bởi Tuấn Bil</strong></p>
