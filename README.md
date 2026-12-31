@@ -33,7 +33,7 @@
 | :--- | :--- | :--- |
 | Video, Shorts, toàn màn hình và trình phát thu nhỏ. | Cuộn chuột để tăng giảm âm lượng. | Nhiều màu chủ đề, icon và RGB. |
 | **📚 Thư viện cá nhân** | **🔄 Tự động cập nhật** | **🔒 Quyền riêng tư** |
-| Kênh đăng ký, lịch sử xem, danh sách phát và tài khoản. | Kiểm tra bản mới, xác thực SHA-256 bộ cài. | Thống kê tùy chọn; bật hoặc tắt trong Cài đặt. |
+| Kênh đăng ký, lịch sử xem, danh sách phát và tài khoản. | Tự update phiên bản mới. | Thống kê tùy chọn; bật hoặc tắt trong Cài đặt. |
 
 ### Chọn màu BTube theo sở thích
 
@@ -64,8 +64,6 @@
 2. Chạy tệp `BTube_1.2.20_Setup.exe`.
 3. Mở BTube từ Desktop hoặc menu Start.
 
-**Đang dùng BilTube?** Bạn có thể nâng cấp sang BTube mà không cần gỡ bản cũ. Bản 1.2.20 được thiết kế để giữ nguyên dữ liệu, thời gian dùng thử và key VIP hiện tại. Nếu cập nhật tự động chưa nhận bản mới, tải bộ cài ở trên và cài đè.
-
 ## VIP và hỗ trợ
 
 <table>
@@ -88,23 +86,9 @@
 ## Câu hỏi thường gặp
 
 <details>
-<summary><strong>Đổi tên sang BTube có mất VIP không?</strong></summary>
-
-Bản 1.2.20 giữ tương thích key và dữ liệu cũ. Cài đè hoặc dùng cập nhật tự động, không cần gỡ phiên bản đang sử dụng.
-
-</details>
-
-<details>
 <summary><strong>Mua VIP và nhận key như thế nào?</strong></summary>
 
 Mở mục Mua VIP trong BTube để xem mã máy và VietQR thanh toán. Sau khi chuyển khoản, liên hệ Tuấn Bil qua [nhóm Zalo hỗ trợ](https://zalo.me/g/tjqre6y4zhpftuk0lnmm) để nhận key.
-
-</details>
-
-<details>
-<summary><strong>Không thấy bản cập nhật mới thì làm sao?</strong></summary>
-
-Tải bộ cài tại [Releases](https://github.com/bilnapi/BilTube/releases/latest) và cài đè. Nếu vẫn gặp lỗi, gửi ảnh màn hình và phiên bản đang dùng vào nhóm hỗ trợ.
 
 </details>
 
@@ -150,12 +134,6 @@ Cài Rust stable x64 MSVC, Visual Studio Build Tools và NSIS; bổ sung runtime
 Bản 1.2.20 có hai tên bộ cài cùng SHA-256 để máy sử dụng tên cũ có thể tự động cập nhật. Giữ các bản phát hành cầu nối, dữ liệu và định danh bản quyền tương thích. Không đưa khóa bí mật hoặc dữ liệu người dùng vào Git.
 
 </details>
-
-## Giấy phép và ghi công
-
-BTube phát triển từ **Stream Tube** theo giấy phép MIT. Giữ nguyên ghi công tác giả gốc và giấy phép thư viện bên thứ ba.
-
-[Giấy phép MIT](LICENSE) · [Ghi công](README_UPSTREAM.md) · [Thông báo bên thứ ba](https://github.com/bilnapi/BilTube/tree/v1.2.20/installer/notices)
 
 <p align="center"><img src="docs/media/btube-logo.png" width="62" alt="BTube"></p>
 <p align="center"><strong>BTube · Phát triển bởi Tuấn Bil</strong></p>
